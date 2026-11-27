@@ -99,7 +99,7 @@ export default function NeuralCommandPalette({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
-          className="fixed inset-0 z-[110] flex items-start justify-center p-4 sm:pt-16 bg-black/85 backdrop-blur-xl"
+          className="fixed inset-0 z-[110] flex items-start justify-center p-4 sm:pt-16 bg-black/92"
           onClick={onClose}
         >
           <motion.div

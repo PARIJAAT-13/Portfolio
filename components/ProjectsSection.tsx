@@ -294,7 +294,7 @@ export default function ProjectsSection({
                 })}
 
                 {/* Centered Core Focus Readout Panel (Transforms directly into Inspection State on Click) */}
-                <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 w-[335px] bg-black/90 backdrop-blur-xl border border-white/[0.16] p-5 text-center space-y-3 shadow-2xl">
+                <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 w-[335px] bg-black/95 border border-white/[0.16] p-5 text-center space-y-3 shadow-2xl">
                   <span className="font-mono-tech text-[9px] uppercase tracking-[0.2em] text-cyan-300 block">
                     {activePreview.index} · {activePreview.highlightLabel}
                   </span>
@@ -359,7 +359,7 @@ export default function ProjectsSection({
                   })}
                 </div>
 
-                <div className="border border-white/[0.12] bg-black/80 backdrop-blur-md p-5 space-y-4">
+                <div className="border border-white/[0.12] bg-[#050505]/94 p-5 space-y-4">
                   <div className="flex items-center justify-between font-mono-tech text-[10px] text-cyan-300">
                     <span>{activePreview.highlightLabel}</span>
                     <span className="text-zinc-500">{activePreview.category}</span>
@@ -506,7 +506,7 @@ export default function ProjectsSection({
                 </div>
 
                 {/* Condensed Editorial Spec Panel Right */}
-                <div className="lg:col-span-5 bg-black/80 backdrop-blur-md border border-white/[0.12] p-6 space-y-5">
+                <div className="lg:col-span-5 bg-[#050505]/94 border border-white/[0.12] p-6 space-y-5">
                   <div>
                     <span className="font-mono-tech text-[10px] uppercase tracking-[0.18em] text-cyan-300 block mb-1.5">
                       {focusedProject.category} · {focusedProject.highlightLabel}

@@ -21,13 +21,45 @@ export default function CustomCursor() {
     let ringY = -100;
     let rafId = 0;
 
+    const tick = () => {
+      if (document.hidden) {
+        rafId = 0;
+        return;
+      }
+      const dx = mouseX - ringX;
+      const dy = mouseY - ringY;
+      ringX += dx * 0.2;
+      ringY += dy * 0.2;
+
+      if (ringRef.current) {
+        const half = ringRef.current.classList.contains("cursor-hover") ? 24 : 16;
+        ringRef.current.style.transform = `translate3d(${ringX - half}px, ${ringY - half}px, 0)`;
+      }
+
+      // Stop RAF spin completely once ring catches up to mouse cursor
+      if (Math.abs(dx) > 0.25 || Math.abs(dy) > 0.25) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        ringX = mouseX;
+        ringY = mouseY;
+        rafId = 0;
+      }
+    };
+
+    const scheduleTick = () => {
+      if (!rafId && !document.hidden) {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
     const onMouseMove = (e: MouseEvent) => {
       mouseX = e.clientX;
       mouseY = e.clientY;
-      setVisible(true);
+      setVisible((v) => (v ? v : true));
       if (dotRef.current) {
         dotRef.current.style.transform = `translate3d(${mouseX - 3.5}px, ${mouseY - 3.5}px, 0)`;
       }
+      scheduleTick();
     };
 
     const onMouseLeave = () => {
@@ -39,7 +71,7 @@ export default function CustomCursor() {
       if (!target) return;
       const hoverTarget = target.closest("a, button, [data-cursor-hover]") as HTMLElement | null;
       const cursorLabel = (target.closest("[data-cursor-label]") as HTMLElement | null)?.dataset.cursorLabel || null;
-      setLabel(cursorLabel);
+      setLabel((prev) => (prev === cursorLabel ? prev : cursorLabel));
 
       if (ringRef.current) {
         if (hoverTarget || cursorLabel) {
@@ -50,26 +82,15 @@ export default function CustomCursor() {
       }
     };
 
-    const tick = () => {
-      ringX += (mouseX - ringX) * 0.16;
-      ringY += (mouseY - ringY) * 0.16;
-      if (ringRef.current) {
-        const half = ringRef.current.classList.contains("cursor-hover") ? 24 : 16;
-        ringRef.current.style.transform = `translate3d(${ringX - half}px, ${ringY - half}px, 0)`;
-      }
-      rafId = requestAnimationFrame(tick);
-    };
-
     window.addEventListener("mousemove", onMouseMove, { passive: true });
     document.addEventListener("mouseleave", onMouseLeave);
     window.addEventListener("mouseover", onMouseOver, { passive: true });
-    rafId = requestAnimationFrame(tick);
 
     return () => {
       window.removeEventListener("mousemove", onMouseMove);
       document.removeEventListener("mouseleave", onMouseLeave);
       window.removeEventListener("mouseover", onMouseOver);
-      cancelAnimationFrame(rafId);
+      if (rafId) cancelAnimationFrame(rafId);
     };
   }, [shouldReduceMotion]);
 

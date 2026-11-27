@@ -75,7 +75,7 @@ export default function ExperienceSection({
         </div>
 
         {/* Focused Role Specimen Chamber */}
-        <div className="border border-white/[0.1] bg-black/75 backdrop-blur-md p-6 sm:p-9 min-h-[280px]">
+        <div className="border border-white/[0.1] bg-[#050505]/92 p-6 sm:p-9 min-h-[280px]">
           <AnimatePresence mode="wait" custom={dir}>
             <motion.div
               key={activeExp.id}

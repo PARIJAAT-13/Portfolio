@@ -115,7 +115,7 @@ export default function AchievementsSection({
           </div>
 
           {/* Specimen Plate — First on mobile, Right on desktop */}
-          <div className="order-first lg:order-last lg:col-span-6 border border-white/[0.12] bg-black/80 backdrop-blur-md p-7 sm:p-9 min-h-[280px] flex flex-col justify-between">
+          <div className="order-first lg:order-last lg:col-span-6 border border-white/[0.12] bg-[#050505]/94 p-7 sm:p-9 min-h-[280px] flex flex-col justify-between">
             <AnimatePresence mode="wait">
               <motion.div
                 key={active.id}

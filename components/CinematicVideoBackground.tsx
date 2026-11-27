@@ -1,9 +1,15 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { motion, useReducedMotion } from "framer-motion";
 
 export type VideoPlaybackState = "playing" | "paused" | "error";
+
+declare global {
+  interface Window {
+    __bgAudioBlocked?: boolean;
+    __bgVideoPlaying?: boolean;
+  }
+}
 
 interface CinematicVideoBackgroundProps {
   videoRef: React.RefObject<HTMLVideoElement | null>;
@@ -11,7 +17,7 @@ interface CinematicVideoBackgroundProps {
   userMutedRef: React.MutableRefObject<boolean>;
   playbackState: VideoPlaybackState;
   activeChamberIndex: number;
-  emergenceProgress: number;
+  emergenceStep: number;
   onStateChange: (state: VideoPlaybackState) => void;
   onMutedChange: (muted: boolean) => void;
   onVolumeChange: (volume: number) => void;
@@ -19,12 +25,10 @@ interface CinematicVideoBackgroundProps {
 }
 
 /**
- * Single persistent global background <video> canvas (/video/parijaat-bg.mp4).
- * - Remains mounted cleanly across initial Hero and all scrolling sections.
- * - Attempts unmuted autoplay (`muted = false`, `defaultMuted = false`, `volume = 1`) on load.
- * - When browsers block unmuted autoplay (NotAllowedError), immediately falls back to muted playback
- *   so visuals never stall, signals the discreet "Enable Sound" prompt, and unlocks audio cleanly
- *   upon the first genuine user gesture unless the user explicitly muted.
+ * Single persistent global background <video> canvas:
+ * - Responsive optimized H.264 fast-start streams (desktop 720p vs mobile 540p, original kept intact).
+ * - Boots synchronously via inline pre-hydration script in layout.tsx so playback starts at first bytes.
+ * - Avoids CSS filters / mask-image on the video element so hardware video decode stays off main-thread shaders.
  */
 export default function CinematicVideoBackground({
   videoRef,
@@ -32,16 +36,15 @@ export default function CinematicVideoBackground({
   userMutedRef,
   playbackState,
   activeChamberIndex,
-  emergenceProgress,
+  emergenceStep,
   onStateChange,
   onMutedChange,
   onVolumeChange,
   onAutoplaySoundBlocked,
 }: CinematicVideoBackgroundProps) {
   const pausedByVisibilityRef = useRef(false);
-  const hasAttemptedBootRef = useRef(false);
+  const bootCheckedRef = useRef(false);
   const triedGestureUnlockRef = useRef(false);
-  const shouldReduceMotion = useReducedMotion();
 
   useEffect(() => {
     const video = videoRef.current;
@@ -52,15 +55,34 @@ export default function CinematicVideoBackground({
 
     let cancelled = false;
 
-    const attemptPlayWithAudioPreference = async () => {
+    const syncUiFromElement = () => {
+      if (cancelled) return;
+      onMutedChange(video.muted);
+      onVolumeChange(video.volume);
+      if (window.__bgAudioBlocked || video.muted) {
+        onAutoplaySoundBlocked(true);
+      } else {
+        onAutoplaySoundBlocked(false);
+      }
+      if (!video.paused && !video.ended) {
+        onStateChange("playing");
+      }
+    };
+
+    const ensurePlayingWithoutReset = async () => {
       if (cancelled || document.hidden || userPausedRef.current) return;
 
-      // Respect explicit manual mute preference if already toggled by user
-      if (!hasAttemptedBootRef.current && !userMutedRef.current) {
+      // If pre-hydration script already started playback cleanly, sync UI and avoid restarting or interrupting it
+      if (!video.paused && !video.ended) {
+        syncUiFromElement();
+        return;
+      }
+
+      if (!bootCheckedRef.current && !userMutedRef.current && !window.__bgAudioBlocked) {
+        bootCheckedRef.current = true;
         video.defaultMuted = false;
         video.muted = false;
         video.volume = 1;
-        hasAttemptedBootRef.current = true;
       }
 
       try {
@@ -69,18 +91,17 @@ export default function CinematicVideoBackground({
         onStateChange("playing");
         onMutedChange(video.muted);
         onVolumeChange(video.volume);
-        if (!video.muted) {
-          onAutoplaySoundBlocked(false);
-        }
+        onAutoplaySoundBlocked(video.muted);
       } catch (err: unknown) {
         if (cancelled) return;
         const name = err instanceof Error ? err.name : "";
         if (name === "AbortError") return;
 
-        // Autoplay with sound was blocked: gracefully fall back to muted autoplay so video runs immediately
+        // Sound autoplay blocked: immediately launch muted playback so visuals never stall
         if (!video.muted) {
           video.defaultMuted = true;
           video.muted = true;
+          window.__bgAudioBlocked = true;
           onMutedChange(true);
           onAutoplaySoundBlocked(true);
           try {
@@ -97,9 +118,9 @@ export default function CinematicVideoBackground({
 
     const handleLoadedData = () => {
       if (!video.paused && !video.ended) {
-        onStateChange("playing");
+        syncUiFromElement();
       } else {
-        void attemptPlayWithAudioPreference();
+        void ensurePlayingWithoutReset();
       }
     };
 
@@ -111,13 +132,21 @@ export default function CinematicVideoBackground({
         }
       } else if (pausedByVisibilityRef.current && !userPausedRef.current) {
         pausedByVisibilityRef.current = false;
-        void attemptPlayWithAudioPreference();
+        void ensurePlayingWithoutReset();
       }
     };
 
-    // Single-shot gentle audio upgrade on first genuine user interaction (if browser blocked unmuted autoplay)
-    const handleFirstUserGesture = () => {
+    // Single-shot audio activation on first user interaction when sound autoplay was blocked
+    const handleFirstUserGesture = (e: Event) => {
       if (triedGestureUnlockRef.current || cancelled) return;
+      const target = e.target as HTMLElement | null;
+      if (target?.closest?.('[data-video-control="true"]')) {
+        // Explicit video control click handles its own toggle; remove listener so we don't double-toggle
+        triedGestureUnlockRef.current = true;
+        window.removeEventListener("pointerdown", handleFirstUserGesture);
+        window.removeEventListener("keydown", handleFirstUserGesture);
+        return;
+      }
       triedGestureUnlockRef.current = true;
       window.removeEventListener("pointerdown", handleFirstUserGesture);
       window.removeEventListener("keydown", handleFirstUserGesture);
@@ -131,25 +160,25 @@ export default function CinematicVideoBackground({
           .play()
           .then(() => {
             if (cancelled) return;
+            window.__bgAudioBlocked = false;
             onStateChange("playing");
             onMutedChange(false);
             onAutoplaySoundBlocked(false);
           })
           .catch(() => {
-            // Keep muted visuals playing; user can still click explicit Enable Sound control
             video.muted = true;
             onMutedChange(true);
           });
       }
     };
 
-    if (!video.paused && !video.ended && video.readyState >= 2) {
-      queueMicrotask(() => {
-        if (!cancelled) onStateChange("playing");
-      });
-    } else {
-      void attemptPlayWithAudioPreference();
-    }
+    // Sync initial state without restarting or blocking first frame
+    queueMicrotask(() => {
+      syncUiFromElement();
+      if (video.paused && !userPausedRef.current) {
+        void ensurePlayingWithoutReset();
+      }
+    });
 
     video.addEventListener("loadeddata", handleLoadedData);
     document.addEventListener("visibilitychange", handleVisibilityChange);
@@ -175,7 +204,7 @@ export default function CinematicVideoBackground({
 
   const dynamicVeilOpacity =
     activeChamberIndex === 0
-      ? 0.04 + emergenceProgress * 0.44
+      ? 0.04 + emergenceStep * 0.44
       : activeChamberIndex === 8
         ? 0.62
         : 0.52;
@@ -185,19 +214,19 @@ export default function CinematicVideoBackground({
       aria-hidden="true"
       className="fixed inset-0 z-0 overflow-hidden bg-black pointer-events-none select-none"
     >
-      {/* LAYER 1: Single Uninterrupted Global <video> Instance */}
+      {/* LAYER 1: Persistent Global <video> — Zero CSS filters or masks on element for 60fps decode */}
       <div className="video-stage-frame">
         {playbackState === "error" ? (
           /* eslint-disable-next-line @next/next/no-img-element */
           <img
             src="/video/parijaat-poster.jpg"
             alt=""
-            className="video-stage-media opacity-[0.75] md:opacity-[0.88] brightness-[0.94] contrast-[1.05]"
+            className="video-stage-media opacity-[0.82] md:opacity-[0.9]"
           />
         ) : (
           <video
+            id="bg-hero-video"
             ref={videoRef}
-            src="/video/parijaat-bg.mp4"
             poster="/video/parijaat-poster.jpg"
             autoPlay
             loop
@@ -214,17 +243,27 @@ export default function CinematicVideoBackground({
               onVolumeChange(e.currentTarget.volume);
             }}
             onError={() => onStateChange("error")}
-            className="video-stage-media opacity-[0.78] md:opacity-[0.92] brightness-[0.96] contrast-[1.04]"
-          />
+            className="video-stage-media opacity-[0.82] md:opacity-[0.94]"
+          >
+            <source
+              src="/video/parijaat-bg-desktop.mp4"
+              type="video/mp4"
+              media="(min-width: 768px)"
+            />
+            <source src="/video/parijaat-bg-mobile.mp4" type="video/mp4" />
+          </video>
         )}
+
+        {/* GPU Overlay Vignette (replaces expensive -webkit-mask-image on video container) */}
+        <div className="video-stage-vignette" />
       </div>
 
-      {/* LAYER 2A: Subject-Safe Contrast Scrim (Protects Upper-Center Mobile Face & Desktop Right Silhouette) */}
+      {/* LAYER 2A: Subject-Safe Contrast Scrim */}
       <div
         className="
           absolute inset-0
-          bg-[linear-gradient(to_bottom,rgba(0,0,0,0.38)_0%,rgba(0,0,0,0.02)_22%,rgba(0,0,0,0.14)_52%,rgba(0,0,0,0.9)_100%)]
-          md:bg-[linear-gradient(90deg,rgba(0,0,0,0.9)_0%,rgba(0,0,0,0.62)_34%,rgba(0,0,0,0.05)_58%,rgba(0,0,0,0.6)_100%)]
+          bg-[linear-gradient(to_bottom,rgba(0,0,0,0.34)_0%,rgba(0,0,0,0.02)_22%,rgba(0,0,0,0.14)_52%,rgba(0,0,0,0.88)_100%)]
+          md:bg-[linear-gradient(90deg,rgba(0,0,0,0.9)_0%,rgba(0,0,0,0.62)_34%,rgba(0,0,0,0.04)_58%,rgba(0,0,0,0.58)_100%)]
         "
       />
 
@@ -237,15 +276,10 @@ export default function CinematicVideoBackground({
         }}
       />
 
-      {/* LAYER 2C: Scroll-Synchronized & Section-Adaptive Black Veil */}
-      <motion.div
-        animate={{ opacity: dynamicVeilOpacity }}
-        transition={
-          shouldReduceMotion
-            ? { duration: 0.01 }
-            : { duration: 0.25, ease: "linear" }
-        }
-        className="absolute inset-0 bg-black"
+      {/* LAYER 2C: Pure CSS-composited Black Veil (no JS Framer tween overhead on scroll) */}
+      <div
+        style={{ opacity: dynamicVeilOpacity }}
+        className="absolute inset-0 bg-black transition-opacity duration-300 ease-out"
       />
     </div>
   );

@@ -1,3 +1,14 @@
 # Static asset edge caching recommendations for Cloudflare Workers + OpenNext
 /_next/static/*
   Cache-Control: public,max-age=31536000,immutable
+
+/video/parijaat-bg-desktop.mp4
+  Cache-Control: public,max-age=31536000,immutable
+  Accept-Ranges: bytes
+
+/video/parijaat-bg-mobile.mp4
+  Cache-Control: public,max-age=31536000,immutable
+  Accept-Ranges: bytes
+
+/video/parijaat-poster.jpg
+  Cache-Control: public,max-age=86400

@@ -112,7 +112,7 @@ export default function AboutSection() {
           </div>
 
           {/* Morphing Detail Focus Panel */}
-          <div className="md:col-span-8 bg-black/75 backdrop-blur-md border border-white/[0.1] p-6 sm:p-8 min-h-[170px]">
+          <div className="md:col-span-8 bg-[#050505]/92 border border-white/[0.1] p-6 sm:p-8 min-h-[170px]">
             <AnimatePresence mode="wait">
               <motion.div
                 key={active.id}

@@ -75,7 +75,7 @@ export default function SkillsSection({
         </div>
 
         {/* 3-Zone Connected Ecosystem Topology */}
-        <div className="relative grid grid-cols-1 lg:grid-cols-12 border border-white/[0.1] bg-black/75 backdrop-blur-md overflow-hidden">
+        <div className="relative grid grid-cols-1 lg:grid-cols-12 border border-white/[0.1] bg-[#050505]/92 overflow-hidden">
           {/* Desktop SVG Hairline Graph Connector Layer bridging Domains <-> Core Technology <-> Live Systems */}
           <svg
             aria-hidden="true"

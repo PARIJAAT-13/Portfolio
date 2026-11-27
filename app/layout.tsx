@@ -57,6 +57,41 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
+/**
+ * Synchronous pre-hydration media boot script:
+ * Starts background video playback immediately during initial HTML parse
+ * (attempts unmuted first; immediately falls back to muted autoplay if blocked)
+ * without waiting for React hydration or component effects.
+ */
+const VIDEO_EARLY_BOOT_SCRIPT = `
+(function(){
+  try {
+    var v = document.getElementById('bg-hero-video');
+    if (!v) return;
+    v.playsInline = true;
+    v.defaultMuted = false;
+    v.muted = false;
+    v.volume = 1;
+    window.__bgAudioBlocked = false;
+    var p = v.play();
+    if (p && typeof p.then === 'function') {
+      p.then(function(){
+        window.__bgVideoPlaying = !v.paused;
+        window.__bgAudioBlocked = Boolean(v.muted);
+      }).catch(function(){
+        window.__bgAudioBlocked = true;
+        v.defaultMuted = true;
+        v.muted = true;
+        var p2 = v.play();
+        if (p2 && typeof p2.then === 'function') {
+          p2.catch(function(){});
+        }
+      });
+    }
+  } catch(e) {}
+})();
+`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -67,8 +102,12 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} ${spaceGrotesk.variable} ${instrumentSerif.variable} dark`}
     >
+      <head>
+        <link rel="preload" as="image" href="/video/parijaat-poster.jpg" />
+      </head>
       <body className="antialiased bg-black text-[#f5f5f5] overflow-x-clip selection:bg-cyan-400/25">
         {children}
+        <script dangerouslySetInnerHTML={{ __html: VIDEO_EARLY_BOOT_SCRIPT }} />
       </body>
     </html>
   );

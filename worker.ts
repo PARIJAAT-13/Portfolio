@@ -1,0 +1,180 @@
+import openNextWorker, {
+  DOQueueHandler,
+  DOShardedTagCache,
+  BucketCachePurge,
+} from "./.open-next/worker.js";
+
+export { DOQueueHandler, DOShardedTagCache, BucketCachePurge };
+
+interface WorkerEnv {
+  ASSETS?: {
+    fetch: (input: Request | string, init?: RequestInit) => Promise<Response>;
+  };
+  [key: string]: unknown;
+}
+
+interface WorkerContext {
+  waitUntil: (promise: Promise<unknown>) => void;
+  passThroughOnException?: () => void;
+}
+
+function parseByteRange(
+  rangeHeader: string,
+  totalSize: number
+): { start: number; end: number } | null {
+  const match = /^bytes=(\d*)-(\d*)$/i.exec(rangeHeader.trim());
+  if (!match) return null;
+
+  const [, startStr, endStr] = match;
+  if (startStr === "" && endStr === "") return null;
+
+  let start: number;
+  let end: number;
+
+  if (startStr === "") {
+    const suffixLen = Number(endStr);
+    if (!Number.isFinite(suffixLen) || suffixLen <= 0) return null;
+    start = Math.max(0, totalSize - suffixLen);
+    end = totalSize - 1;
+  } else {
+    start = Number(startStr);
+    end = endStr === "" ? totalSize - 1 : Math.min(Number(endStr), totalSize - 1);
+  }
+
+  if (
+    !Number.isFinite(start) ||
+    !Number.isFinite(end) ||
+    start < 0 ||
+    end < start ||
+    start >= totalSize
+  ) {
+    return null;
+  }
+
+  return { start, end };
+}
+
+function getMediaHeaders(
+  pathname: string,
+  totalSize: number,
+  etag: string | null
+): Headers {
+  const headers = new Headers();
+  const isMp4 = pathname.endsWith(".mp4");
+  const isJpg = pathname.endsWith(".jpg") || pathname.endsWith(".jpeg");
+  const isImmutable =
+    pathname.endsWith("-desktop.mp4") || pathname.endsWith("-mobile.mp4");
+
+  headers.set(
+    "Content-Type",
+    isMp4 ? "video/mp4" : isJpg ? "image/jpeg" : "application/octet-stream"
+  );
+  headers.set("Accept-Ranges", "bytes");
+  headers.set(
+    "Cache-Control",
+    isImmutable ? "public, max-age=31536000, immutable" : "public, max-age=86400"
+  );
+  headers.set("Content-Length", String(totalSize));
+  if (etag) headers.set("ETag", etag);
+  return headers;
+}
+
+async function handleVideoAssetRequest(
+  request: Request,
+  url: URL,
+  env: WorkerEnv
+): Promise<Response | null> {
+  if (!env.ASSETS || (request.method !== "GET" && request.method !== "HEAD")) {
+    return null;
+  }
+
+  // Always request full static object from ASSETS (ASSETS binding does not handle Range natively)
+  const assetRes = await env.ASSETS.fetch(
+    new Request(url.toString(), { method: "GET" })
+  );
+  if (!assetRes.ok) {
+    return assetRes;
+  }
+
+  const etag = assetRes.headers.get("etag");
+  const contentLengthHeader = assetRes.headers.get("content-length");
+  let totalSize = contentLengthHeader ? Number(contentLengthHeader) : NaN;
+
+  // Handle HEAD cleanly without buffering body when Content-Length is known
+  if (request.method === "HEAD") {
+    let bufferLen = totalSize;
+    if (!Number.isFinite(bufferLen) || bufferLen <= 0) {
+      const buf = await assetRes.arrayBuffer();
+      bufferLen = buf.byteLength;
+    } else {
+      await assetRes.body?.cancel();
+    }
+    return new Response(null, {
+      status: 200,
+      headers: getMediaHeaders(url.pathname, bufferLen, etag),
+    });
+  }
+
+  const rangeHeader = request.headers.get("range");
+  if (!rangeHeader) {
+    // Plain full-file GET: stream directly without copying into Worker buffer
+    const headers = new Headers(assetRes.headers);
+    const computed = getMediaHeaders(
+      url.pathname,
+      Number.isFinite(totalSize) ? totalSize : 0,
+      etag
+    );
+    computed.forEach((value, key) => {
+      if (key === "content-length" && (!Number.isFinite(totalSize) || totalSize <= 0)) {
+        return;
+      }
+      headers.set(key, value);
+    });
+    return new Response(assetRes.body, {
+      status: 200,
+      headers,
+    });
+  }
+
+  // Range GET (essential for Safari / iOS / rapid seek & partial streaming)
+  const buffer = await assetRes.arrayBuffer();
+  totalSize = buffer.byteLength;
+
+  const parsed = parseByteRange(rangeHeader, totalSize);
+  if (!parsed) {
+    return new Response(null, {
+      status: 416,
+      headers: {
+        "Content-Range": `bytes */${totalSize}`,
+        "Accept-Ranges": "bytes",
+      },
+    });
+  }
+
+  const { start, end } = parsed;
+  const slice = buffer.slice(start, end + 1);
+  const headers = getMediaHeaders(url.pathname, slice.byteLength, etag);
+  headers.set("Content-Range", `bytes ${start}-${end}/${totalSize}`);
+
+  return new Response(slice, {
+    status: 206,
+    headers,
+  });
+}
+
+const worker = {
+  async fetch(
+    request: Request,
+    env: WorkerEnv,
+    ctx: WorkerContext
+  ): Promise<Response> {
+    const url = new URL(request.url);
+    if (url.pathname.startsWith("/video/")) {
+      const mediaResponse = await handleVideoAssetRequest(request, url, env);
+      if (mediaResponse) return mediaResponse;
+    }
+    return openNextWorker.fetch(request, env, ctx);
+  },
+};
+
+export default worker;

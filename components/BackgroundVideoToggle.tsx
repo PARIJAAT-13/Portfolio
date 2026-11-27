@@ -41,7 +41,10 @@ export default function BackgroundVideoToggle({
     : "Mute background video audio";
 
   return (
-    <div className="fixed bottom-4 right-3 sm:bottom-6 sm:right-7 z-40 flex flex-col items-end gap-2 pointer-events-auto">
+    <div
+      data-video-control="true"
+      className="fixed bottom-4 right-3 sm:bottom-6 sm:right-7 z-40 flex flex-col items-end gap-2 pointer-events-auto"
+    >
       {/* Discreet Volume Drawer when toggled */}
       {volumeOpen && (
         <div

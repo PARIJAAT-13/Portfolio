@@ -133,7 +133,7 @@ export default function CertificationsSection() {
 
           {/* Right 5 Cols (Desktop): Archival Editorial Specimen Folio Plate */}
           {activeCert && (
-            <div className="hidden lg:flex lg:col-span-5 border border-white/[0.12] bg-black/80 backdrop-blur-md p-8 min-h-[340px] flex-col justify-between">
+            <div className="hidden lg:flex lg:col-span-5 border border-white/[0.12] bg-[#050505]/94 p-8 min-h-[340px] flex-col justify-between">
               <AnimatePresence mode="wait">
                 <motion.div
                   key={activeCert.id}

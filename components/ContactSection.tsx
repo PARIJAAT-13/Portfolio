@@ -107,7 +107,7 @@ export default function ContactSection({ onNavigate }: ContactSectionProps) {
         </motion.div>
 
         {/* Scope Intent Composer */}
-        <div className="border-y border-white/[0.12] bg-black/75 backdrop-blur-md py-6 px-5 sm:px-7">
+        <div className="border-y border-white/[0.12] bg-[#050505]/92 py-6 px-5 sm:px-7">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
             <div className="lg:col-span-7 space-y-3">
               <span className="font-mono-tech text-[10px] uppercase tracking-[0.2em] text-zinc-500 block">

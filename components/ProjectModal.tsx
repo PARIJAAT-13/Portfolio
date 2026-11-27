@@ -70,10 +70,10 @@ export default function ProjectModal({
               : { opacity: 0, clipPath: "inset(6% 0% 6% 0%)" }
           }
           transition={{ duration: 0.34, ease: ATELIER_EASE }}
-          className="fixed inset-0 z-[100] bg-black/97 backdrop-blur-2xl overflow-y-auto"
+          className="fixed inset-0 z-[100] bg-black/97 overflow-y-auto"
         >
           {/* Fixed Environment Top Bar */}
-          <div className="sticky top-0 z-30 border-b border-white/[0.08] bg-black/90 backdrop-blur-xl">
+          <div className="sticky top-0 z-30 border-b border-white/[0.08] bg-black/95">
             <div className="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
               <div className="flex items-center gap-3 min-w-0">
                 <span className="font-mono-tech text-[10px] uppercase tracking-[0.2em] text-cyan-300">

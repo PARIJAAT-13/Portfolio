@@ -77,11 +77,31 @@ export default function InteractiveAiCore({
 
     const resize = () => {
       const mobile = window.innerWidth < 768;
-      const dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1.25 : 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1.25 : 1.5);
       canvas.width = window.innerWidth * dpr;
       canvas.height = window.innerHeight * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      dirtyBox = null;
     };
+
+    // Pre-bake radial aura sprites once instead of allocating GPU gradients at 60fps
+    const makeAuraSprite = (innerColor: string, midColor: string) => {
+      const off = document.createElement("canvas");
+      off.width = 192;
+      off.height = 192;
+      const octx = off.getContext("2d");
+      if (octx) {
+        const g = octx.createRadialGradient(96, 96, 4, 96, 96, 96);
+        g.addColorStop(0, innerColor);
+        g.addColorStop(0.6, midColor);
+        g.addColorStop(1, "rgba(0, 0, 0, 0)");
+        octx.fillStyle = g;
+        octx.fillRect(0, 0, 192, 192);
+      }
+      return off;
+    };
+    const cyanAura = makeAuraSprite("rgba(56, 232, 255, 0.16)", "rgba(56, 232, 255, 0.03)");
+    const subtleAura = makeAuraSprite("rgba(255, 255, 255, 0.06)", "rgba(56, 232, 255, 0.02)");
 
     const onPointerMove = (e: PointerEvent) => {
       pointerRef.current = {
@@ -91,11 +111,13 @@ export default function InteractiveAiCore({
       };
     };
 
+    let dirtyBox: { x: number; y: number; w: number; h: number } | null = null;
     resize();
     window.addEventListener("resize", resize);
     window.addEventListener("pointermove", onPointerMove, { passive: true });
 
     let rafId = 0;
+    let lastDrawTs = 0;
 
     const scheduleNextFrame = () => {
       if (document.hidden) {
@@ -105,7 +127,7 @@ export default function InteractiveAiCore({
       rafId = requestAnimationFrame(renderFrame);
     };
 
-    const renderFrame = () => {
+    const renderFrame = (ts: number = performance.now()) => {
       if (document.hidden) {
         rafId = 0;
         return;
@@ -125,17 +147,38 @@ export default function InteractiveAiCore({
       } = propsRef.current;
       const sim = simRef.current;
 
-      ctx.clearRect(0, 0, w, h);
-
-      // Compute spatial placement targets per active environment (protecting subject face on Hero)
       const isHome = chamber === "home";
       const isWorkOrbit = chamber === "work" && !projFocused;
       const clampedEmergence = isHome ? Math.max(0, Math.min(1, emergence)) : 1;
 
       if (isHome && clampedEmergence < 0.08) {
+        if (dirtyBox) {
+          ctx.clearRect(dirtyBox.x, dirtyBox.y, dirtyBox.w, dirtyBox.h);
+          dirtyBox = null;
+        }
         sim.alpha = 0;
         scheduleNextFrame();
         return;
+      }
+
+      // Pace ambient rotation at ~30fps during low-activity states so background video decodes with zero contention
+      const highPriorityState =
+        state === "listening" ||
+        state === "processing" ||
+        state === "active" ||
+        state === "awakening" ||
+        state === "transitioning";
+      const minInterval = highPriorityState ? 15 : 32;
+      if (lastDrawTs && ts - lastDrawTs < minInterval) {
+        scheduleNextFrame();
+        return;
+      }
+      lastDrawTs = ts;
+
+      if (dirtyBox) {
+        ctx.clearRect(dirtyBox.x, dirtyBox.y, dirtyBox.w, dirtyBox.h);
+      } else {
+        ctx.clearRect(0, 0, w, h);
       }
 
       const targetXRatio = isHome
@@ -211,34 +254,31 @@ export default function InteractiveAiCore({
       const cx = w * sim.centerXRatio;
       const cy = h * sim.centerYRatio;
       const baseRadius = Math.min(w, h) * (isMobile ? 0.28 : 0.22) * sim.scale;
+      const maxExtent = Math.ceil(baseRadius * 1.65) + 12;
+      dirtyBox = {
+        x: Math.max(0, Math.floor(cx - maxExtent)),
+        y: Math.max(0, Math.floor(cy - maxExtent)),
+        w: maxExtent * 2,
+        h: maxExtent * 2,
+      };
 
       ctx.save();
       ctx.globalAlpha = sim.alpha;
 
-      // Subtle atmospheric aura beneath Core (pure monochrome + restrained cyan harmonic)
+      // Blit cached atmospheric aura sprite (zero per-frame gradient allocation)
       if (state !== "shutdown") {
-        const aura = ctx.createRadialGradient(
-          cx,
-          cy,
-          baseRadius * 0.05,
-          cx,
-          cy,
-          baseRadius * 1.45
+        const auraRadius = baseRadius * 1.45;
+        const sprite =
+          state === "listening" || state === "active" || state === "processing"
+            ? cyanAura
+            : subtleAura;
+        ctx.drawImage(
+          sprite,
+          cx - auraRadius,
+          cy - auraRadius,
+          auraRadius * 2,
+          auraRadius * 2
         );
-        aura.addColorStop(
-          0,
-          state === "listening"
-            ? `rgba(56, 232, 255, ${0.14 + amp * 0.16})`
-            : state === "active" || state === "processing"
-              ? "rgba(56, 232, 255, 0.12)"
-              : "rgba(255, 255, 255, 0.05)"
-        );
-        aura.addColorStop(0.6, "rgba(56, 232, 255, 0.02)");
-        aura.addColorStop(1, "rgba(0, 0, 0, 0)");
-        ctx.fillStyle = aura;
-        ctx.beginPath();
-        ctx.arc(cx, cy, baseRadius * 1.45, 0, Math.PI * 2);
-        ctx.fill();
       }
 
       // 1. OUTER HAIRLINE ARCHITECTURAL CALIBRATION RINGS

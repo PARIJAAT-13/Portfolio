@@ -41,7 +41,7 @@ export default function ServicesSection({
         </div>
 
         {/* Dynamic Asymmetric Split Tension Blades */}
-        <div className="flex flex-col lg:flex-row border border-white/[0.12] bg-black/75 backdrop-blur-md min-h-[420px]">
+        <div className="flex flex-col lg:flex-row border border-white/[0.12] bg-[#050505]/92 min-h-[420px]">
           {SERVICES.map((service) => {
             const isExpanded = activeId === service.id;
 

@@ -1,57 +1,67 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { useEffect, useRef } from "react";
 import { ArrowDown, ArrowUpRight, Mail } from "lucide-react";
 import { BRAND } from "@/lib/portfolio-data";
 import type { ChamberId } from "@/lib/chambers";
 import { GitHubIcon, LinkedInIcon } from "./ui/BrandIcons";
-import { ATELIER_EASE, MagneticWrap } from "./ui/MotionPrimitives";
+import { MagneticWrap } from "./ui/MotionPrimitives";
 
 interface HeroSectionProps {
-  /** Normalized scroll emergence progress (0 = initial clean Hero .. 1 = scrolled down) */
-  emergenceProgress: number;
   onNavigate: (id: ChamberId) => void;
 }
 
 /**
  * Unobstructed Cinematic Opening Hero inside natural document scroll flow.
- * - Inspected portrait positioning leaves the subject face clear in upper-middle/right.
- * - Keeps minimal typography tucked into lower-left (desktop) / bottom dark area (mobile).
- * - Never blocks natural wheel, trackpad, or touch scrolling.
+ * Updates its own subtle scroll fade on a GPU transform ref so scrolling never rerenders parent components.
  */
-export default function HeroSection({
-  emergenceProgress,
-  onNavigate,
-}: HeroSectionProps) {
-  const shouldReduceMotion = useReducedMotion();
+export default function HeroSection({ onNavigate }: HeroSectionProps) {
+  const sectionRef = useRef<HTMLElement>(null);
+  const copyRef = useRef<HTMLDivElement>(null);
 
-  const copyOpacity = Math.max(0.25, 1 - emergenceProgress * 0.9);
-  const copyTranslateY = shouldReduceMotion ? 0 : emergenceProgress * -16;
+  useEffect(() => {
+    let rafId = 0;
+
+    const updateCopy = () => {
+      rafId = 0;
+      const copy = copyRef.current;
+      const sec = sectionRef.current;
+      if (!copy || !sec) return;
+      const heroH = sec.offsetHeight || window.innerHeight;
+      const progress = Math.max(0, Math.min(1, window.scrollY / Math.max(1, heroH * 0.75)));
+      copy.style.opacity = String(Math.max(0.25, 1 - progress * 0.9));
+      copy.style.transform = `translate3d(0, ${progress * -16}px, 0)`;
+    };
+
+    const onScroll = () => {
+      if (!rafId) rafId = requestAnimationFrame(updateCopy);
+    };
+
+    updateCopy();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, []);
 
   return (
     <section
+      ref={sectionRef}
       id="home"
       data-chamber="home"
       className="relative min-h-[100svh] w-full flex flex-col justify-end pt-20 pb-24 sm:pb-16 lg:pb-14 px-4 sm:px-8 lg:px-12 overflow-x-clip"
       aria-label="Hero"
     >
       <div
-        style={{
-          opacity: copyOpacity,
-          transform: `translate3d(0, ${copyTranslateY}px, 0)`,
-        }}
+        ref={copyRef}
         className="relative z-10 max-w-md space-y-3.5 sm:space-y-4 pointer-events-auto"
       >
-        <motion.div
-          initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, ease: ATELIER_EASE }}
-          className="flex flex-wrap items-center gap-2 font-mono-tech text-[10px] uppercase tracking-[0.2em] text-zinc-300"
-        >
+        <div className="flex flex-wrap items-center gap-2 font-mono-tech text-[10px] uppercase tracking-[0.2em] text-zinc-300">
           <span className="text-white">{BRAND.name}</span>
           <span className="text-zinc-600">/</span>
           <span>AI &amp; Web Developer</span>
-        </motion.div>
+        </div>
 
         <h1 className="font-display text-[1.75rem] min-[375px]:text-[2rem] sm:text-5xl font-medium tracking-[-0.03em] text-white leading-[1.04]">
           <span className="block">Intelligent Systems.</span>
