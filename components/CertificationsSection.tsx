@@ -29,7 +29,7 @@ export default function CertificationsSection() {
   return (
     <section
       id="certifications"
-      className="relative min-h-[100dvh] pt-28 pb-24 px-5 sm:px-8 flex flex-col justify-center"
+      className="relative py-20 sm:py-28 px-5 sm:px-8"
     >
       <div className="max-w-7xl mx-auto w-full relative z-10 space-y-6">
         {/* Top Filter Ledger */}
@@ -74,8 +74,8 @@ export default function CertificationsSection() {
 
         {/* Archival Split Stage */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Left 7 Cols: Compact Scrollable Specimen Index */}
-          <div className="lg:col-span-7 max-h-[56dvh] overflow-y-auto pr-2 border-y border-white/[0.08] divide-y divide-white/[0.06]">
+          {/* Left 7 Cols: Specimen Index (no scroll trap — natural height) */}
+          <div className="lg:col-span-7 border-y border-white/[0.08] divide-y divide-white/[0.06]">
             {visible.map((cert, idx) => {
               const selected = activeCert?.id === cert.id;
               return (

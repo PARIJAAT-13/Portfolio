@@ -28,7 +28,7 @@ export default function ExperienceSection({
   return (
     <section
       id="experience"
-      className="relative min-h-[100dvh] pt-28 pb-24 px-5 sm:px-8 flex flex-col justify-center"
+      className="relative py-20 sm:py-28 px-5 sm:px-8"
     >
       <div className="max-w-6xl mx-auto w-full relative z-10 space-y-7">
         {/* Top Trajectory Header */}
@@ -55,7 +55,7 @@ export default function ExperienceSection({
                 type="button"
                 onClick={() => stepExp(-1)}
                 aria-label="Previous internship"
-                className="w-7 h-7 rounded-full border border-white/[0.14] hover:border-cyan-400/60 flex items-center justify-center text-zinc-300 hover:text-white transition-colors"
+                className="w-8 h-8 sm:w-7 sm:h-7 rounded-full border border-white/[0.14] hover:border-cyan-400/60 flex items-center justify-center text-zinc-300 hover:text-white transition-colors"
               >
                 <ArrowLeft size={12} />
               </button>
@@ -66,7 +66,7 @@ export default function ExperienceSection({
                 type="button"
                 onClick={() => stepExp(1)}
                 aria-label="Next internship"
-                className="w-7 h-7 rounded-full border border-white/[0.14] hover:border-cyan-400/60 flex items-center justify-center text-zinc-300 hover:text-white transition-colors"
+                className="w-8 h-8 sm:w-7 sm:h-7 rounded-full border border-white/[0.14] hover:border-cyan-400/60 flex items-center justify-center text-zinc-300 hover:text-white transition-colors"
               >
                 <ArrowRight size={12} />
               </button>

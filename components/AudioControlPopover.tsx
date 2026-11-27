@@ -53,19 +53,19 @@ export default function AudioControlCluster({
         }
         aria-pressed={isAudible}
         title="Web Audio Spatial Sound Effects (Independent from video audio)"
-        className={`h-9 px-3 rounded-full border inline-flex items-center gap-1.5 font-mono-tech text-[10px] uppercase tracking-[0.14em] transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-cyan-400 ${
+        className={`min-h-[40px] min-w-[40px] sm:min-h-[36px] sm:min-w-0 px-2.5 sm:px-3 rounded-full border inline-flex items-center justify-center gap-1.5 font-mono-tech text-[10px] uppercase tracking-[0.14em] transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-cyan-400 ${
           isAudible
             ? "bg-cyan-400/15 border-cyan-400/45 text-cyan-200"
             : "bg-black/80 backdrop-blur-md border-white/[0.14] text-zinc-300 hover:text-white hover:border-white/30"
         }`}
       >
         {isAudible ? (
-          <AudioLines size={13} className="text-cyan-300" />
+          <AudioLines size={14} className="text-cyan-300" />
         ) : (
-          <VolumeX size={13} />
+          <VolumeX size={14} />
         )}
         {!compact && (
-          <span>
+          <span className="hidden sm:inline">
             {!snap.enabled
               ? "Enable Audio"
               : snap.muted
@@ -86,25 +86,25 @@ export default function AudioControlCluster({
         aria-label="Open spatial audio controls"
         aria-expanded={panelOpen}
         title="Spatial audio controls (volume, ambient, L/C/R stereo check)"
-        className={`w-9 h-9 rounded-full border flex items-center justify-center transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-cyan-400 ${
+        className={`w-10 h-10 sm:w-9 sm:h-9 rounded-full border flex items-center justify-center transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-cyan-400 ${
           panelOpen
             ? "bg-white text-black border-white"
             : "bg-black/80 backdrop-blur-md border-white/[0.14] text-zinc-400 hover:text-white hover:border-white/30"
         }`}
       >
-        <SlidersHorizontal size={12} />
+        <SlidersHorizontal size={13} />
       </button>
 
       {panelOpen && (
         <div
           role="dialog"
           aria-label="Spatial audio mixer"
-          className={`absolute z-[90] w-[280px] bg-black/95 backdrop-blur-xl border border-white/[0.16] p-4 shadow-2xl space-y-3.5 ${
+          className={`z-[90] bg-black/95 backdrop-blur-xl border border-white/[0.16] p-4 shadow-2xl space-y-3.5 ${
             placement === "up-left"
-              ? "bottom-11 left-0"
+              ? "fixed bottom-16 inset-x-4 sm:inset-x-auto sm:absolute sm:bottom-11 sm:left-0 sm:w-[290px]"
               : placement === "inline"
-                ? "bottom-11 left-0 sm:left-auto sm:right-0"
-                : "top-11 right-0"
+                ? "fixed bottom-16 inset-x-4 sm:inset-x-auto sm:absolute sm:bottom-11 sm:right-0 sm:w-[290px]"
+                : "fixed top-16 inset-x-4 sm:inset-x-auto sm:top-[64px] sm:right-7 sm:w-[290px]"
           }`}
         >
           <div className="flex items-center justify-between border-b border-white/[0.08] pb-2">
@@ -115,9 +115,9 @@ export default function AudioControlCluster({
               type="button"
               onClick={() => setPanelOpen(false)}
               aria-label="Close spatial audio controls"
-              className="text-zinc-500 hover:text-white transition-colors"
+              className="w-8 h-8 flex items-center justify-center text-zinc-400 hover:text-white transition-colors"
             >
-              <X size={13} />
+              <X size={14} />
             </button>
           </div>
 

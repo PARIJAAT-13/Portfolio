@@ -51,7 +51,7 @@ export default function Navbar({
   return (
     <>
       {/* TOP SYSTEM PERIMETER CONTROLS */}
-      <header className="fixed top-4 inset-x-4 sm:top-5 sm:inset-x-7 z-50 flex items-center justify-between gap-2 pointer-events-none">
+      <header className="fixed top-3.5 inset-x-3 sm:top-5 sm:inset-x-7 z-50 flex items-center justify-between gap-1.5 sm:gap-2 pointer-events-none">
         {/* Return Home Signature */}
         <button
           type="button"
@@ -59,7 +59,7 @@ export default function Navbar({
           onMouseEnter={(e) => onHoverAzimuth(-90, -0.5, e.currentTarget)}
           onMouseLeave={() => onHoverAzimuth(null)}
           aria-label="Return to 00 Home Aperture"
-          className="pointer-events-auto group inline-flex items-center gap-2.5 h-9 px-3.5 rounded-full bg-black/80 backdrop-blur-md border border-white/[0.12] hover:border-white/30 transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-cyan-400"
+          className="pointer-events-auto group inline-flex items-center gap-2 sm:gap-2.5 min-h-[40px] sm:min-h-[36px] px-2.5 sm:px-3.5 rounded-full bg-black/80 backdrop-blur-md border border-white/[0.12] hover:border-white/30 transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-cyan-400 shrink-0"
         >
           <span
             className={`w-1.5 h-1.5 rounded-full transition-colors ${
@@ -70,7 +70,7 @@ export default function Navbar({
                   : "bg-cyan-300/90"
             }`}
           />
-          <span className="font-mono-tech text-[10px] tracking-[0.2em] uppercase text-white">
+          <span className="font-mono-tech text-[9.5px] sm:text-[10px] tracking-[0.16em] sm:tracking-[0.2em] uppercase text-white">
             PARIJAAT
           </span>
           <span className="font-mono-tech text-[10px] text-zinc-500 hidden sm:inline">
@@ -79,7 +79,7 @@ export default function Navbar({
         </button>
 
         {/* Full Spatial Audio Mixer, Optional Voice & ⌘K Index */}
-        <div className="pointer-events-auto flex items-center gap-1.5">
+        <div className="pointer-events-auto flex items-center gap-1 sm:gap-1.5 shrink-0">
           <AudioControlCluster placement="top-right" />
 
           <button
@@ -92,7 +92,7 @@ export default function Navbar({
             }
             aria-pressed={isListening}
             title="Optional Voice Navigation (Requests mic only on click)"
-            className={`h-9 px-3 rounded-full border inline-flex items-center gap-1.5 font-mono-tech text-[10px] uppercase tracking-[0.14em] transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-cyan-400 ${
+            className={`min-h-[40px] min-w-[40px] sm:min-h-[36px] sm:min-w-0 px-2.5 sm:px-3 rounded-full border inline-flex items-center justify-center gap-1.5 font-mono-tech text-[10px] uppercase tracking-[0.14em] transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-cyan-400 ${
               isListening
                 ? "bg-cyan-400/20 border-cyan-300 text-cyan-200 shadow-[0_0_20px_rgba(56,232,255,0.2)]"
                 : voiceStatus === "unsupported" || voiceStatus === "denied"
@@ -101,11 +101,11 @@ export default function Navbar({
             }`}
           >
             {isListening ? (
-              <Mic size={13} className="animate-pulse text-cyan-300" />
+              <Mic size={14} className="animate-pulse text-cyan-300" />
             ) : voiceStatus === "denied" || voiceStatus === "unsupported" ? (
-              <MicOff size={13} />
+              <MicOff size={14} />
             ) : (
-              <Mic size={13} />
+              <Mic size={14} />
             )}
             <span className="hidden sm:inline">
               {isListening ? "Listening" : "Voice"}
@@ -116,9 +116,9 @@ export default function Navbar({
             type="button"
             onClick={onOpenCommand}
             aria-label="Open System Index and Search"
-            className="h-9 px-3.5 rounded-full bg-black/80 backdrop-blur-md border border-white/[0.14] hover:border-cyan-400/55 inline-flex items-center gap-2 font-mono-tech text-[10px] uppercase tracking-[0.16em] text-zinc-300 hover:text-white transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-cyan-400"
+            className="min-h-[40px] min-w-[40px] sm:min-h-[36px] sm:min-w-0 px-2.5 sm:px-3.5 rounded-full bg-black/80 backdrop-blur-md border border-white/[0.14] hover:border-cyan-400/55 inline-flex items-center justify-center gap-2 font-mono-tech text-[10px] uppercase tracking-[0.16em] text-zinc-300 hover:text-white transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-cyan-400"
           >
-            <Command size={12} className="text-cyan-300" />
+            <Command size={13} className="text-cyan-300" />
             <span className="hidden sm:inline">Index</span>
             <kbd className="hidden md:inline text-[9px] text-zinc-600">⌘K</kbd>
           </button>
@@ -135,7 +135,7 @@ export default function Navbar({
             transition={{ duration: 0.2, ease: ATELIER_EASE }}
             role="status"
             aria-live="polite"
-            className="fixed top-16 right-4 sm:top-[68px] sm:right-7 z-50 w-[min(92vw,340px)] bg-black/92 backdrop-blur-xl border border-white/[0.14] p-3.5 shadow-2xl pointer-events-auto"
+            className="fixed top-16 inset-x-3 sm:inset-x-auto sm:top-[68px] sm:right-7 z-50 sm:w-[340px] bg-black/95 backdrop-blur-xl border border-white/[0.14] p-3.5 shadow-2xl pointer-events-auto"
           >
             <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/[0.08]">
               <div className="flex items-center gap-2 font-mono-tech text-[10px] uppercase tracking-[0.16em]">
@@ -162,9 +162,9 @@ export default function Navbar({
                 type="button"
                 onClick={isListening ? onToggleVoice : onDismissVoiceNote}
                 aria-label="Close voice panel"
-                className="p-1 text-zinc-500 hover:text-white transition-colors"
+                className="w-8 h-8 flex items-center justify-center text-zinc-400 hover:text-white transition-colors"
               >
-                <X size={13} />
+                <X size={14} />
               </button>
             </div>
 
@@ -243,7 +243,7 @@ export default function Navbar({
       <nav
         aria-label="Mobile System Navigation"
         aria-hidden={!showNavRail}
-        className={`md:hidden fixed bottom-4 left-4 right-[112px] z-40 transition-all duration-300 ${
+        className={`md:hidden fixed bottom-4 left-3 right-[142px] z-40 transition-all duration-300 ${
           showNavRail
             ? "opacity-100 translate-y-0 pointer-events-auto"
             : "opacity-0 translate-y-2 pointer-events-none"
@@ -259,7 +259,7 @@ export default function Navbar({
                 tabIndex={showNavRail ? 0 : -1}
                 onClick={() => onNavigate(ch.id)}
                 aria-current={active ? "page" : undefined}
-                className={`shrink-0 min-h-[36px] px-3 rounded-full font-mono-tech text-[10px] uppercase tracking-[0.12em] whitespace-nowrap transition-colors ${
+                className={`shrink-0 min-h-[42px] px-3 rounded-full font-mono-tech text-[10px] uppercase tracking-[0.12em] whitespace-nowrap transition-colors ${
                   active
                     ? "bg-white text-black font-semibold"
                     : "text-zinc-400 hover:text-white"

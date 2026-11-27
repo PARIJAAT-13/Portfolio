@@ -76,7 +76,8 @@ export default function InteractiveAiCore({
     if (!ctx) return;
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const mobile = window.innerWidth < 768;
+      const dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1.25 : 2);
       canvas.width = window.innerWidth * dpr;
       canvas.height = window.innerHeight * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -96,7 +97,20 @@ export default function InteractiveAiCore({
 
     let rafId = 0;
 
+    const scheduleNextFrame = () => {
+      if (document.hidden) {
+        rafId = 0;
+        return;
+      }
+      rafId = requestAnimationFrame(renderFrame);
+    };
+
     const renderFrame = () => {
+      if (document.hidden) {
+        rafId = 0;
+        return;
+      }
+
       const w = window.innerWidth;
       const h = window.innerHeight;
       const isMobile = w < 768;
@@ -117,6 +131,12 @@ export default function InteractiveAiCore({
       const isHome = chamber === "home";
       const isWorkOrbit = chamber === "work" && !projFocused;
       const clampedEmergence = isHome ? Math.max(0, Math.min(1, emergence)) : 1;
+
+      if (isHome && clampedEmergence < 0.08) {
+        sim.alpha = 0;
+        scheduleNextFrame();
+        return;
+      }
 
       const targetXRatio = isHome
         ? isMobile
@@ -161,7 +181,7 @@ export default function InteractiveAiCore({
       sim.alpha += (targetAlpha - sim.alpha) * lerpFactor;
 
       if (sim.alpha < 0.01) {
-        rafId = requestAnimationFrame(renderFrame);
+        scheduleNextFrame();
         return;
       }
 
@@ -335,7 +355,7 @@ export default function InteractiveAiCore({
           },
         ];
 
-        const steps = 110;
+        const steps = isMobile ? 56 : 110;
         const voiceExcursion = state === "listening" ? amp * 0.22 : 0;
 
         layers.forEach((layer, lIdx) => {
@@ -399,11 +419,12 @@ export default function InteractiveAiCore({
         // Real-time radial acoustic aperture waves when Listening
         if (state === "listening") {
           const ringR = baseRadius * (0.9 + amp * 0.25);
+          const ringSteps = isMobile ? 42 : 72;
           ctx.strokeStyle = `rgba(56, 232, 255, ${0.22 + amp * 0.5})`;
           ctx.lineWidth = 1;
           ctx.beginPath();
-          for (let i = 0; i <= 72; i++) {
-            const a = (i / 72) * Math.PI * 2;
+          for (let i = 0; i <= ringSteps; i++) {
+            const a = (i / ringSteps) * Math.PI * 2;
             const wave =
               Math.sin(a * 8 + sim.phase * 6) * (3 + amp * 18);
             const rr = ringR + wave;
@@ -418,13 +439,28 @@ export default function InteractiveAiCore({
       }
 
       ctx.restore();
-      rafId = requestAnimationFrame(renderFrame);
+      scheduleNextFrame();
     };
 
-    rafId = requestAnimationFrame(renderFrame);
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      } else if (!rafId) {
+        rafId = requestAnimationFrame(renderFrame);
+      }
+    };
+
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    if (!document.hidden) {
+      rafId = requestAnimationFrame(renderFrame);
+    }
 
     return () => {
-      cancelAnimationFrame(rafId);
+      if (rafId) cancelAnimationFrame(rafId);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointermove", onPointerMove);
     };

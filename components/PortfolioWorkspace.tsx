@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence } from "framer-motion";
 import { PROJECTS, type ProjectItem } from "@/lib/portfolio-data";
 import {
   CHAMBERS,
@@ -17,10 +16,10 @@ import CinematicVideoBackground, {
 import BackgroundVideoToggle from "@/components/BackgroundVideoToggle";
 import InteractiveAiCore from "@/components/InteractiveAiCore";
 import SystemTelemetry from "@/components/SystemTelemetry";
-import ChamberStage from "@/components/ChamberStage";
 import ScrollProgress from "@/components/ScrollProgress";
 import CustomCursor from "@/components/CustomCursor";
 import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
 import HeroSection from "@/components/HeroSection";
 import AboutSection from "@/components/AboutSection";
 import ProjectsSection from "@/components/ProjectsSection";
@@ -38,14 +37,21 @@ export default function PortfolioWorkspace() {
   const [visitedChambers, setVisitedChambers] = useState<ChamberId[]>(["home"]);
   const [commandOpen, setCommandOpen] = useState(false);
 
-  // Scroll emergence progress across Hero runway (0 = pure video open -> 1 = interface awakened)
+  // Hero scroll emergence progress (0 = clean hero, 1 = fully scrolled past)
   const [heroEmergence, setHeroEmergence] = useState<number>(0);
+
+  // Overall document scroll progress (0..1) for ScrollProgress bar
+  const [scrollProgress, setScrollProgress] = useState(0);
 
   // Independent Background Video Controls
   const [videoState, setVideoState] = useState<VideoPlaybackState>("paused");
   const [videoMuted, setVideoMuted] = useState<boolean>(true);
+  const [videoVolume, setVideoVolume] = useState<number>(1);
+  const [soundBlocked, setSoundBlocked] = useState<boolean>(false);
+
   const backgroundVideoRef = useRef<HTMLVideoElement | null>(null);
   const userPausedRef = useRef(false);
+  const userMutedRef = useRef(false);
 
   // Real-time Spatial Audio State
   const [audioSnap, setAudioSnap] = useState<SpatialAudioSnapshot>(() =>
@@ -58,11 +64,11 @@ export default function PortfolioWorkspace() {
   const [isTransitioningState, setIsTransitioningState] = useState<boolean>(false);
   const [hoveredAzimuth, setHoveredAzimuth] = useState<number | null>(null);
 
-  const isTransitioningRef = useRef(false);
-  const boundaryRestAtRef = useRef<number>(0);
-  const activeChamberRef = useRef<ChamberId>("home");
   const awakenTimerRef = useRef<number | null>(null);
   const scrollAwakenTriggeredRef = useRef<boolean>(false);
+  const activeChamberRef = useRef<ChamberId>("home");
+  const scrollThrottleRef = useRef<number>(0);
+  const lastScrollSoundRef = useRef<number>(0);
 
   useEffect(() => {
     activeChamberRef.current = activeChamber;
@@ -97,43 +103,34 @@ export default function PortfolioWorkspace() {
   );
   const activeMeta = CHAMBERS[activeIndex] || CHAMBERS[0];
 
+  // Navigate to a section by ID: smooth scroll to anchor + update active state
   const navigateToChamber = useCallback(
-    (id: ChamberId, viaScroll?: -1 | 1) => {
+    (id: ChamberId) => {
       const prevMeta = CHAMBERS.find((c) => c.id === activeChamberRef.current);
       const targetMeta = CHAMBERS.find((c) => c.id === id);
 
       if (targetMeta && prevMeta && prevMeta.id !== targetMeta.id) {
-        if (viaScroll) {
-          spatialAudio.playScrollTransition(
-            targetMeta.spatialPan,
-            prevMeta.spatialPan,
-            viaScroll
-          );
-        } else {
-          spatialAudio.playNavigate(targetMeta.spatialPan, prevMeta.spatialPan);
-        }
+        spatialAudio.playNavigate(targetMeta.spatialPan, prevMeta.spatialPan);
       }
 
       if (activeChamberRef.current === "home" && id !== "home") {
         triggerAwakeningPulse();
       }
-      if (id === "home") {
-        setHeroEmergence(0);
-        scrollAwakenTriggeredRef.current = false;
-      }
 
       setIsStandby(false);
       setFocusedProjectId(null);
       setVisitedChambers((prev) => (prev.includes(id) ? prev : [...prev, id]));
-
-      setActiveChamber((prev) => {
-        if (prev === id) return prev;
-        isTransitioningRef.current = true;
-        setIsTransitioningState(true);
-        return id;
-      });
+      setActiveChamber(id);
+      setIsTransitioningState(true);
+      setTimeout(() => setIsTransitioningState(false), 600);
 
       if (typeof window !== "undefined") {
+        const el = document.getElementById(id);
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "start" });
+        } else if (id === "home") {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
         const targetHash = id === "home" ? window.location.pathname : `#${id}`;
         window.history.replaceState(null, "", targetHash);
       }
@@ -156,17 +153,7 @@ export default function PortfolioWorkspace() {
         prev.includes("work") ? prev : [...prev, "work"]
       );
       setFocusedProjectId(project.id);
-
-      setActiveChamber((prev) => {
-        if (prev === "work") return prev;
-        isTransitioningRef.current = true;
-        setIsTransitioningState(true);
-        return "work";
-      });
-
-      if (typeof window !== "undefined") {
-        window.history.replaceState(null, "", "#work");
-      }
+      setActiveChamber("work");
     },
     []
   );
@@ -236,25 +223,6 @@ export default function PortfolioWorkspace() {
     });
   }, []);
 
-  const stepChamber = useCallback(
-    (delta: 1 | -1, viaScroll?: -1 | 1) => {
-      const nextIdx = activeIndex + delta;
-      if (nextIdx >= 0 && nextIdx < CHAMBERS.length) {
-        navigateToChamber(CHAMBERS[nextIdx].id, viaScroll);
-      }
-    },
-    [activeIndex, navigateToChamber]
-  );
-
-  const handleScrollAwaken = useCallback(() => {
-    if (typeof window === "undefined") return;
-    spatialAudio.playConfirm(0);
-    window.scrollTo({
-      top: Math.max(240, window.innerHeight * 0.72),
-      behavior: "smooth",
-    });
-  }, []);
-
   // Independent Background Video Play/Pause & Video Audio Mute Handlers
   const handleToggleBackgroundVideo = useCallback(() => {
     const video = backgroundVideoRef.current;
@@ -283,14 +251,41 @@ export default function PortfolioWorkspace() {
     const nextMuted = !video.muted;
     video.muted = nextMuted;
     video.defaultMuted = nextMuted;
+    userMutedRef.current = nextMuted;
     if (!nextMuted) {
-      video.volume = 1;
+      video.volume = videoVolume;
     }
     setVideoMuted(nextMuted);
     spatialAudio.playConfirm(0.8);
+  }, [videoVolume]);
+
+  const handleVideoVolumeChange = useCallback((vol: number) => {
+    const video = backgroundVideoRef.current;
+    if (!video) return;
+    setVideoVolume(vol);
+    if (vol > 0 && video.muted) {
+      video.muted = false;
+      userMutedRef.current = false;
+      setVideoMuted(false);
+      setSoundBlocked(false);
+    }
+    video.volume = vol;
   }, []);
 
-  // Reconcile deep-link #hash navigation cleanly after mount without hydration mismatch
+  const handleEnableSound = useCallback(() => {
+    const video = backgroundVideoRef.current;
+    if (!video) return;
+    video.muted = false;
+    video.defaultMuted = false;
+    userMutedRef.current = false;
+    video.volume = 1;
+    setVideoMuted(false);
+    setVideoVolume(1);
+    setSoundBlocked(false);
+    spatialAudio.playConfirm(0.5);
+  }, []);
+
+  // Reconcile deep-link #hash navigation cleanly after mount
   useEffect(() => {
     const syncFromHash = () => {
       const hash = window.location.hash.replace("#", "");
@@ -299,9 +294,13 @@ export default function PortfolioWorkspace() {
         setVisitedChambers((prev) =>
           prev.includes(hash) ? prev : [...prev, hash]
         );
+        const el = document.getElementById(hash);
+        if (el) {
+          setTimeout(() => el.scrollIntoView({ behavior: "auto", block: "start" }), 100);
+        }
       }
     };
-    const timer = window.setTimeout(syncFromHash, 0);
+    const timer = window.setTimeout(syncFromHash, 80);
     window.addEventListener("hashchange", syncFromHash);
     return () => {
       window.clearTimeout(timer);
@@ -341,21 +340,22 @@ export default function PortfolioWorkspace() {
           return;
         }
         e.preventDefault();
-        stepChamber(1);
+        const nextIdx = activeIndex + 1;
+        if (CHAMBERS[nextIdx]) navigateToChamber(CHAMBERS[nextIdx].id);
       } else if (e.key === "ArrowLeft") {
         if (focusedProjectId) {
           e.preventDefault();
           const curIdx = PROJECTS.findIndex((p) => p.id === focusedProjectId);
           if (curIdx >= 0) {
-            const prev =
-              PROJECTS[(curIdx - 1 + PROJECTS.length) % PROJECTS.length];
+            const prev = PROJECTS[(curIdx - 1 + PROJECTS.length) % PROJECTS.length];
             spatialAudio.playStep(-1, -0.25);
             openProjectSystem(prev, -0.25);
           }
           return;
         }
         e.preventDefault();
-        stepChamber(-1);
+        const prevIdx = activeIndex - 1;
+        if (CHAMBERS[prevIdx]) navigateToChamber(CHAMBERS[prevIdx].id);
       } else if (/^[1-9]$/.test(e.key) && !e.metaKey && !e.ctrlKey && !e.altKey) {
         const idx = Number(e.key) - 1;
         if (CHAMBERS[idx]) navigateToChamber(CHAMBERS[idx].id);
@@ -369,97 +369,109 @@ export default function PortfolioWorkspace() {
     handleOpenCommand,
     navigateToChamber,
     openProjectSystem,
-    stepChamber,
+    activeIndex,
   ]);
 
-  // Continuous Scroll-Driven Hero Emergence + Boundary-Debounced Chamber Stepping
+  // Continuous Scroll Tracking: hero emergence + section detection + scroll progress
   useEffect(() => {
-    const onScroll = () => {
-      boundaryRestAtRef.current = performance.now();
+    const heroEl = document.getElementById("home");
+    const sectionIds = CHAMBERS.map((c) => c.id);
 
-      if (activeChamberRef.current === "home" && !isTransitioningRef.current) {
-        const runway = Math.max(120, window.innerHeight * 0.72);
-        const progress = Math.max(0, Math.min(1, window.scrollY / runway));
-        setHeroEmergence(progress);
+    const updateScrollState = () => {
+      const now = performance.now();
+      if (now - scrollThrottleRef.current < 40) return;
+      scrollThrottleRef.current = now;
 
-        // Subtle awakening cue when crossing initial emergence threshold
-        if (progress >= 0.35 && !scrollAwakenTriggeredRef.current) {
+      // Overall document scroll progress
+      const docH = document.documentElement.scrollHeight - window.innerHeight;
+      const prog = docH > 0 ? Math.min(1, window.scrollY / docH) : 0;
+      setScrollProgress(prog);
+
+      // Hero emergence: 0 = top, 1 = scrolled past hero
+      if (heroEl) {
+        const heroH = heroEl.offsetHeight || window.innerHeight;
+        const rawProg = Math.max(0, Math.min(1, window.scrollY / Math.max(1, heroH * 0.75)));
+        setHeroEmergence(rawProg);
+
+        if (rawProg >= 0.35 && !scrollAwakenTriggeredRef.current) {
           scrollAwakenTriggeredRef.current = true;
-          spatialAudio.playScrollTransition(-0.4, 0, 1);
-        } else if (progress < 0.15) {
+          if (now - lastScrollSoundRef.current > 350) {
+            lastScrollSoundRef.current = now;
+            spatialAudio.playScrollTransition(-0.4, 0, 1);
+          }
+        } else if (rawProg < 0.15) {
           scrollAwakenTriggeredRef.current = false;
         }
+      }
 
-        // Complete emergence glides seamlessly into About / interactive stage
-        if (progress >= 0.88) {
-          navigateToChamber("about", 1);
+      // Active section tracking via which section is most visible
+      let bestId: ChamberId = activeChamberRef.current;
+      let bestVisibility = -1;
+
+      for (const id of sectionIds) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        const visibleH =
+          Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, 0);
+        if (visibleH > bestVisibility) {
+          bestVisibility = visibleH;
+          bestId = id as ChamberId;
+        }
+      }
+
+      if (bestId !== activeChamberRef.current) {
+        const prevMeta = CHAMBERS.find((c) => c.id === activeChamberRef.current);
+        const nextMeta = CHAMBERS.find((c) => c.id === bestId);
+        if (prevMeta && nextMeta) {
+          if (now - lastScrollSoundRef.current > 350) {
+            lastScrollSoundRef.current = now;
+            const dir = nextMeta.id > prevMeta.id ? 1 : -1;
+            spatialAudio.playScrollTransition(
+              nextMeta.spatialPan,
+              prevMeta.spatialPan,
+              dir as 1 | -1
+            );
+          }
+        }
+        setActiveChamber(bestId);
+        setVisitedChambers((prev) =>
+          prev.includes(bestId) ? prev : [...prev, bestId]
+        );
+        if (typeof window !== "undefined") {
+          const targetHash = bestId === "home" ? window.location.pathname : `#${bestId}`;
+          window.history.replaceState(null, "", targetHash);
         }
       }
     };
 
-    const onWheel = (e: WheelEvent) => {
-      if (
-        activeChamberRef.current === "home" ||
-        commandOpen ||
-        focusedProjectId !== null ||
-        isTransitioningRef.current
-      ) {
-        return;
-      }
-      if (Math.abs(e.deltaY) < 28) return;
-
-      const target = e.target as HTMLElement | null;
-      if (target?.closest(".overflow-x-auto, .overflow-y-auto")) return;
-
-      const doc = document.documentElement;
-      const atTop = window.scrollY <= 4;
-      const atBottom =
-        window.scrollY + window.innerHeight >= doc.scrollHeight - 4;
-      const settledMs = performance.now() - boundaryRestAtRef.current;
-
-      if (settledMs < 240) return;
-
-      if (e.deltaY > 36 && atBottom && activeIndex < CHAMBERS.length - 1) {
-        stepChamber(1, 1);
-      } else if (e.deltaY < -36 && atTop && activeIndex > 0) {
-        stepChamber(-1, -1);
-      }
-    };
-
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("wheel", onWheel, { passive: true });
+    window.addEventListener("scroll", updateScrollState, { passive: true });
+    // Initial call to sync state on mount
+    updateScrollState();
     return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("scroll", updateScrollState);
     };
-  }, [activeIndex, commandOpen, focusedProjectId, navigateToChamber, stepChamber]);
-
-  const handleChamberExitComplete = () => {
-    window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
-    boundaryRestAtRef.current = performance.now();
-    window.setTimeout(() => {
-      isTransitioningRef.current = false;
-      setIsTransitioningState(false);
-    }, 200);
-  };
+  }, []);
 
   const showAwakenedChrome = activeChamber !== "home" || heroEmergence >= 0.35;
 
   return (
-    <div className="relative min-h-[100dvh] bg-black text-[#f5f5f5] overflow-x-clip">
-      {/* Persistent Layer 1: Continuous Video + Scroll-Synchronized Atmosphere */}
+    <div className="relative bg-black text-[#f5f5f5] overflow-x-clip">
+      {/* Persistent Layer 1: Continuous Video Background */}
       <CinematicVideoBackground
         videoRef={backgroundVideoRef}
         userPausedRef={userPausedRef}
+        userMutedRef={userMutedRef}
         playbackState={videoState}
-        isMuted={videoMuted}
         activeChamberIndex={activeIndex}
         emergenceProgress={heroEmergence}
         onStateChange={setVideoState}
         onMutedChange={setVideoMuted}
+        onVolumeChange={setVideoVolume}
+        onAutoplaySoundBlocked={setSoundBlocked}
       />
 
-      {/* Persistent Layer 2: Procedural Eigen-Manifold AI Core Emerging with Scroll */}
+      {/* Persistent Layer 2: Procedural AI Core */}
       <InteractiveAiCore
         coreState={coreState}
         activeChamber={activeChamber}
@@ -472,8 +484,8 @@ export default function PortfolioWorkspace() {
       {/* Persistent Layer 3: Subtle Ambient Texture */}
       <div aria-hidden="true" className="noise-overlay" />
 
-      {/* Spatial Wayfinding UI (Nav Rail & Telemetry emerge smoothly as user scrolls past clean Hero) */}
-      <ScrollProgress activeIndex={activeIndex} />
+      {/* Spatial Wayfinding UI */}
+      <ScrollProgress progress={scrollProgress} />
       <CustomCursor />
       <Navbar
         activeChamber={activeChamber}
@@ -490,7 +502,7 @@ export default function PortfolioWorkspace() {
         onDismissVoiceNote={voice.dismissNote}
       />
 
-      {/* Bottom-Left Genuine Telemetry (Emerges gently on scroll) */}
+      {/* Bottom-Left Genuine Telemetry */}
       <SystemTelemetry
         coreState={coreState}
         activeChamber={activeChamber}
@@ -503,87 +515,75 @@ export default function PortfolioWorkspace() {
         onToggleStandby={handleToggleStandby}
       />
 
-      {/* Bottom-Right Independent Video Playback & Video Audio Controls */}
+      {/* Bottom-Right Independent Video Playback & Audio Controls */}
       <BackgroundVideoToggle
         playbackState={videoState}
         isMuted={videoMuted}
+        volume={videoVolume}
+        soundBlocked={soundBlocked}
+        onEnableSound={handleEnableSound}
         onTogglePlayPause={handleToggleBackgroundVideo}
         onToggleMute={handleToggleVideoMute}
+        onVolumeChange={handleVideoVolumeChange}
       />
 
-      {/* Active Interactive Stage Over Continuous Video */}
+      {/* Continuous document-flow sections — natural scroll, all sections always in DOM */}
       <main className="relative z-10">
-        <AnimatePresence
-          mode="wait"
-          initial={false}
-          onExitComplete={handleChamberExitComplete}
-        >
-          {activeChamber === "home" && (
-            <ChamberStage key="home" chamberId="home">
-              <HeroSection
-                emergenceProgress={heroEmergence}
-                onNavigate={(id) => navigateToChamber(id)}
-                onScrollAwaken={handleScrollAwaken}
-              />
-            </ChamberStage>
-          )}
+        {/* 00 — Home / Hero */}
+        <HeroSection
+          emergenceProgress={heroEmergence}
+          onNavigate={(id) => navigateToChamber(id)}
+        />
 
-          {activeChamber === "about" && (
-            <ChamberStage key="about" chamberId="about">
-              <AboutSection />
-            </ChamberStage>
-          )}
+        {/* 01 — About */}
+        <section id="about" data-chamber="about" className="scroll-mt-16">
+          <AboutSection />
+        </section>
 
-          {activeChamber === "work" && (
-            <ChamberStage key="work" chamberId="work">
-              <ProjectsSection
-                focusedProjectId={focusedProjectId}
-                onFocusProject={openProjectSystem}
-                onHoverAzimuth={handleHoverAzimuth}
-              />
-            </ChamberStage>
-          )}
+        {/* 02 — Work */}
+        <section id="work" data-chamber="work" className="scroll-mt-16">
+          <ProjectsSection
+            focusedProjectId={focusedProjectId}
+            onFocusProject={openProjectSystem}
+            onHoverAzimuth={handleHoverAzimuth}
+          />
+        </section>
 
-          {activeChamber === "experience" && (
-            <ChamberStage key="experience" chamberId="experience">
-              <ExperienceSection onNavigate={(id) => navigateToChamber(id)} />
-            </ChamberStage>
-          )}
+        {/* 03 — Experience */}
+        <section id="experience" data-chamber="experience" className="scroll-mt-16">
+          <ExperienceSection onNavigate={(id) => navigateToChamber(id)} />
+        </section>
 
-          {activeChamber === "skills" && (
-            <ChamberStage key="skills" chamberId="skills">
-              <SkillsSection
-                onSelectProject={(proj) => openProjectSystem(proj, 0.45)}
-              />
-            </ChamberStage>
-          )}
+        {/* 04 — Skills */}
+        <section id="skills" data-chamber="skills" className="scroll-mt-16">
+          <SkillsSection
+            onSelectProject={(proj) => openProjectSystem(proj, 0.45)}
+          />
+        </section>
 
-          {activeChamber === "services" && (
-            <ChamberStage key="services" chamberId="services">
-              <ServicesSection onNavigate={(id) => navigateToChamber(id)} />
-            </ChamberStage>
-          )}
+        {/* 05 — Services */}
+        <section id="services" data-chamber="services" className="scroll-mt-16">
+          <ServicesSection onNavigate={(id) => navigateToChamber(id)} />
+        </section>
 
-          {activeChamber === "certifications" && (
-            <ChamberStage key="certifications" chamberId="certifications">
-              <CertificationsSection />
-            </ChamberStage>
-          )}
+        {/* 06 — Certifications */}
+        <section id="certifications" data-chamber="certifications" className="scroll-mt-16">
+          <CertificationsSection />
+        </section>
 
-          {activeChamber === "achievements" && (
-            <ChamberStage key="achievements" chamberId="achievements">
-              <AchievementsSection
-                onSelectProject={(proj) => openProjectSystem(proj, 0.25)}
-              />
-            </ChamberStage>
-          )}
+        {/* 07 — Achievements */}
+        <section id="achievements" data-chamber="achievements" className="scroll-mt-16">
+          <AchievementsSection
+            onSelectProject={(proj) => openProjectSystem(proj, 0.25)}
+          />
+        </section>
 
-          {activeChamber === "contact" && (
-            <ChamberStage key="contact" chamberId="contact">
-              <ContactSection onNavigate={(id) => navigateToChamber(id)} />
-            </ChamberStage>
-          )}
-        </AnimatePresence>
+        {/* 08 — Contact */}
+        <section id="contact" data-chamber="contact" className="scroll-mt-16">
+          <ContactSection onNavigate={(id) => navigateToChamber(id)} />
+        </section>
+
+        <Footer onNavigate={(id) => navigateToChamber(id)} />
       </main>
 
       <NeuralCommandPalette

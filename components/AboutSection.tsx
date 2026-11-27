@@ -73,7 +73,7 @@ export default function AboutSection() {
   return (
     <section
       id="about"
-      className="relative min-h-[100dvh] pt-28 pb-24 px-5 sm:px-8 flex flex-col justify-center"
+      className="relative py-20 sm:py-28 px-5 sm:px-8"
     >
       <div className="max-w-5xl mx-auto w-full relative z-10 space-y-12">
         <span className="font-mono-tech text-[10px] uppercase tracking-[0.24em] text-zinc-500 block">

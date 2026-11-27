@@ -27,7 +27,7 @@ export default function ServicesSection({
   return (
     <section
       id="services"
-      className="relative min-h-[100dvh] pt-28 pb-24 px-5 sm:px-8 flex flex-col justify-center"
+      className="relative py-20 sm:py-28 px-5 sm:px-8"
     >
       <div className="max-w-7xl mx-auto w-full relative z-10 space-y-6">
         {/* Compact Spatial Header */}

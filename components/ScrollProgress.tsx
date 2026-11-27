@@ -1,18 +1,13 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
-import { CHAMBERS } from "@/lib/chambers";
-
-export default function ScrollProgress({ activeIndex }: { activeIndex: number }) {
-  const shouldReduceMotion = useReducedMotion();
-  const ratio = (activeIndex + 1) / CHAMBERS.length;
+export default function ScrollProgress({ progress }: { progress: number }) {
+  const clamped = Math.max(0, Math.min(1, progress));
 
   return (
-    <motion.div
+    <div
       aria-hidden="true"
-      className="fixed top-0 left-0 right-0 h-[2px] z-[9999] origin-left bg-gradient-to-r from-white via-[#38e8ff] to-white"
-      animate={{ scaleX: ratio }}
-      transition={shouldReduceMotion ? { duration: 0.01 } : { duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+      className="fixed top-0 left-0 right-0 h-[2px] z-[9999] origin-left bg-gradient-to-r from-white via-[#38e8ff] to-white transition-transform duration-100 ease-out pointer-events-none"
+      style={{ transform: `scaleX(${clamped})` }}
     />
   );
 }

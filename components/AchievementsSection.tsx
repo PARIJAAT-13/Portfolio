@@ -39,7 +39,7 @@ export default function AchievementsSection({
   return (
     <section
       id="achievements"
-      className="relative min-h-[100dvh] pt-28 pb-24 px-5 sm:px-8 flex flex-col justify-center"
+      className="relative py-20 sm:py-28 px-5 sm:px-8"
     >
       <div className="max-w-6xl mx-auto w-full relative z-10 space-y-8">
         {/* Editorial Header */}
@@ -73,8 +73,8 @@ export default function AchievementsSection({
 
         {/* Spatial Split: Typographic Index + Monumental Honor Specimen */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Index Left */}
-          <div className="lg:col-span-6 border-y border-white/[0.08] divide-y divide-white/[0.06]">
+          {/* Index List — below specimen on mobile, left on desktop */}
+          <div className="order-last lg:order-first lg:col-span-6 border-y border-white/[0.08] divide-y divide-white/[0.06]">
             {ACHIEVEMENTS.map((item, idx) => {
               const selected = idx === selectedIdx;
               return (
@@ -114,8 +114,8 @@ export default function AchievementsSection({
             })}
           </div>
 
-          {/* Specimen Plate Right */}
-          <div className="lg:col-span-6 border border-white/[0.12] bg-black/80 backdrop-blur-md p-7 sm:p-9 min-h-[300px] flex flex-col justify-between">
+          {/* Specimen Plate — First on mobile, Right on desktop */}
+          <div className="order-first lg:order-last lg:col-span-6 border border-white/[0.12] bg-black/80 backdrop-blur-md p-7 sm:p-9 min-h-[280px] flex flex-col justify-between">
             <AnimatePresence mode="wait">
               <motion.div
                 key={active.id}
