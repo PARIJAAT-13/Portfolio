@@ -1,6 +1,17 @@
-# Static asset edge caching recommendations for Cloudflare Workers + OpenNext
+# Static asset edge caching and security headers for Cloudflare Workers + OpenNext
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+
 /_next/static/*
   Cache-Control: public,max-age=31536000,immutable
+
+/projects/*
+  Cache-Control: public,max-age=86400
+
+/og-image.png
+  Cache-Control: public,max-age=86400
 
 /video/parijaat-bg-desktop.mp4
   Cache-Control: public,max-age=31536000,immutable

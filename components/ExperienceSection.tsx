@@ -28,15 +28,20 @@ export default function ExperienceSection({
   return (
     <section
       id="experience"
-      className="relative py-20 sm:py-28 px-5 sm:px-8"
+      data-chamber="experience"
+      aria-labelledby="experience-heading"
+      className="relative py-20 sm:py-28 px-5 sm:px-8 scroll-mt-16"
     >
       <div className="max-w-6xl mx-auto w-full relative z-10 space-y-7">
         {/* Top Trajectory Header */}
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.1] pb-4">
           <div className="flex items-center gap-4">
-            <span className="font-mono-tech text-[10px] uppercase tracking-[0.22em] text-cyan-300">
+            <h2
+              id="experience-heading"
+              className="font-mono-tech text-[10px] uppercase tracking-[0.22em] text-cyan-300"
+            >
               03 // Experience Trajectory ({EXPERIENCES.length} Internships)
-            </span>
+            </h2>
           </div>
 
           <div className="flex items-center gap-4">
@@ -44,7 +49,7 @@ export default function ExperienceSection({
               <button
                 type="button"
                 onClick={() => onNavigate("achievements")}
-                className="hidden sm:inline-flex items-center gap-1.5 font-mono-tech text-[10px] uppercase tracking-wider text-zinc-400 hover:text-cyan-300 transition-colors"
+                className="hidden sm:inline-flex items-center gap-1.5 font-mono-tech text-[10px] uppercase tracking-wider text-zinc-400 hover:text-cyan-300 transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-cyan-400 rounded px-1"
               >
                 <span>07 Honors &amp; Research</span>
                 <ArrowUpRight size={11} />
@@ -55,7 +60,7 @@ export default function ExperienceSection({
                 type="button"
                 onClick={() => stepExp(-1)}
                 aria-label="Previous internship"
-                className="w-8 h-8 sm:w-7 sm:h-7 rounded-full border border-white/[0.14] hover:border-cyan-400/60 flex items-center justify-center text-zinc-300 hover:text-white transition-colors"
+                className="w-10 h-10 sm:w-8 sm:h-8 rounded-full border border-white/[0.14] hover:border-cyan-400/60 flex items-center justify-center text-zinc-300 hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
               >
                 <ArrowLeft size={12} />
               </button>
@@ -66,7 +71,7 @@ export default function ExperienceSection({
                 type="button"
                 onClick={() => stepExp(1)}
                 aria-label="Next internship"
-                className="w-8 h-8 sm:w-7 sm:h-7 rounded-full border border-white/[0.14] hover:border-cyan-400/60 flex items-center justify-center text-zinc-300 hover:text-white transition-colors"
+                className="w-10 h-10 sm:w-8 sm:h-8 rounded-full border border-white/[0.14] hover:border-cyan-400/60 flex items-center justify-center text-zinc-300 hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
               >
                 <ArrowRight size={12} />
               </button>
@@ -95,9 +100,9 @@ export default function ExperienceSection({
                   <span className="font-mono-tech text-[10px] uppercase tracking-[0.2em] text-cyan-300 block mb-1.5">
                     {activeExp.period} · {activeExp.trackLabel}
                   </span>
-                  <h2 className="font-display text-2xl sm:text-4xl font-medium text-white">
+                  <h3 className="font-display text-2xl sm:text-4xl font-medium text-white">
                     {activeExp.role}
-                  </h2>
+                  </h3>
                   <p className="text-sm text-zinc-300 mt-1">
                     {activeExp.organization}
                   </p>
@@ -136,8 +141,8 @@ export default function ExperienceSection({
           </AnimatePresence>
         </div>
 
-        {/* Horizontal Vernier Calibrator Track (Desktop & Responsive Grid) */}
-        <div className="border-t border-white/[0.12] grid grid-cols-2 sm:grid-cols-5 gap-4 pt-4">
+        {/* Horizontal Vernier Calibrator Track (Single-Row Scrollable on Mobile, 5-Col Grid on sm+, Zero Overlapping Dots) */}
+        <div className="border-t border-white/[0.12] flex sm:grid sm:grid-cols-5 overflow-x-auto no-scrollbar gap-6 sm:gap-4 pt-4">
           {EXPERIENCES.map((exp, idx) => {
             const selected = idx === expIdx;
             return (
@@ -149,11 +154,12 @@ export default function ExperienceSection({
                   setExpIdx(idx);
                   spatialAudio.playConfirm((idx - 2) * 0.3);
                 }}
-                className="relative text-left group pt-1 focus:outline-none"
+                aria-current={selected ? "true" : undefined}
+                className="relative min-w-[165px] sm:min-w-0 shrink-0 min-h-[44px] text-left group pt-1 focus:outline-none focus-visible:ring-1 focus-visible:ring-cyan-400 rounded"
               >
                 <span
                   aria-hidden="true"
-                  className={`absolute -top-[21px] left-0 w-2.5 h-2.5 rounded-full border transition-all ${
+                  className={`hidden sm:block absolute -top-[21px] left-0 w-2.5 h-2.5 rounded-full border transition-all ${
                     selected
                       ? "bg-cyan-300 border-cyan-200 scale-125"
                       : "bg-black border-white/30 group-hover:border-white"
@@ -161,7 +167,7 @@ export default function ExperienceSection({
                 />
                 <span
                   className={`font-mono-tech text-[9px] block ${
-                    selected ? "text-cyan-300" : "text-zinc-600"
+                    selected ? "text-cyan-300" : "text-zinc-400"
                   }`}
                 >
                   {exp.period}

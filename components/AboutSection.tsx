@@ -73,15 +73,20 @@ export default function AboutSection() {
   return (
     <section
       id="about"
-      className="relative py-20 sm:py-28 px-5 sm:px-8"
+      data-chamber="about"
+      aria-labelledby="about-heading"
+      className="relative py-20 sm:py-28 px-5 sm:px-8 scroll-mt-16"
     >
       <div className="max-w-5xl mx-auto w-full relative z-10 space-y-12">
-        <span className="font-mono-tech text-[10px] uppercase tracking-[0.24em] text-zinc-500 block">
-          01 // Interactive Manifesto — Hover or Select Highlighted Concepts
+        <span className="font-mono-tech text-[10px] uppercase tracking-[0.24em] text-zinc-400 block">
+          01 // Interactive Manifesto — Select Highlighted Concepts
         </span>
 
         {/* Progressive Revelation Manifesto Canvas */}
-        <h2 className="font-display text-3xl sm:text-5xl lg:text-[3.35rem] font-medium tracking-[-0.025em] text-zinc-400 leading-[1.16]">
+        <h2
+          id="about-heading"
+          className="font-display text-3xl sm:text-5xl lg:text-[3.35rem] font-medium tracking-[-0.025em] text-zinc-400 leading-[1.16]"
+        >
           Taking intelligence beyond isolated notebooks—engineering{" "}
           {renderTrigger("ml")}, {renderTrigger("agents")}, and{" "}
           {renderTrigger("web")} into {renderTrigger("reliability")}.
@@ -101,8 +106,8 @@ export default function AboutSection() {
                     setActiveId(lens.id);
                     spatialAudio.playConfirm((idx - 1.5) * 0.28);
                   }}
-                  className={`text-left shrink-0 transition-colors font-mono-tech text-[11px] uppercase tracking-[0.16em] ${
-                    selected ? "text-cyan-300" : "text-zinc-600 hover:text-zinc-300"
+                  className={`text-left shrink-0 min-h-[38px] py-1 transition-colors font-mono-tech text-[11px] uppercase tracking-[0.16em] focus:outline-none focus-visible:ring-1 focus-visible:ring-cyan-400 rounded ${
+                    selected ? "text-cyan-300" : "text-zinc-400 hover:text-zinc-200"
                   }`}
                 >
                   {String(idx + 1).padStart(2, "0")} · {lens.phrase}
@@ -137,7 +142,7 @@ export default function AboutSection() {
                 <p className="font-display text-lg sm:text-xl text-white leading-snug">
                   {active.insight}
                 </p>
-                <p className="font-mono-tech text-[11px] text-zinc-500">
+                <p className="font-mono-tech text-[11px] text-zinc-400">
                   {active.evidence}
                 </p>
               </motion.div>
@@ -148,19 +153,19 @@ export default function AboutSection() {
         {/* Single-Line Proof Footer */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 border-t border-white/[0.08] pt-6 font-mono-tech text-[11px]">
           <div>
-            <span className="text-zinc-600 block text-[9px] uppercase tracking-wider">Education</span>
+            <span className="text-zinc-400 block text-[9px] uppercase tracking-wider">Education</span>
             <span className="text-zinc-200 mt-1 block">B.Tech CSE (AI &amp; ML) · 2027</span>
           </div>
           <div>
-            <span className="text-zinc-600 block text-[9px] uppercase tracking-wider">Internship</span>
+            <span className="text-zinc-400 block text-[9px] uppercase tracking-wider">Internship</span>
             <span className="text-zinc-200 mt-1 block">FlyRank AI · 835+ Hours</span>
           </div>
           <div>
-            <span className="text-zinc-600 block text-[9px] uppercase tracking-wider">Honors</span>
+            <span className="text-zinc-400 block text-[9px] uppercase tracking-wider">Honors</span>
             <span className="text-zinc-200 mt-1 block">CASEQUEST · IIT Roorkee Finals</span>
           </div>
           <div>
-            <span className="text-zinc-600 block text-[9px] uppercase tracking-wider">Research</span>
+            <span className="text-zinc-400 block text-[9px] uppercase tracking-wider">Research</span>
             <span className="text-zinc-200 mt-1 block">54-LLM Reliability Suite</span>
           </div>
         </div>

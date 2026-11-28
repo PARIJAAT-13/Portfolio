@@ -103,7 +103,9 @@ export default function ProjectsSection({
   return (
     <section
       id="work"
-      className="relative py-20 sm:py-28 px-5 sm:px-8"
+      data-chamber="work"
+      aria-labelledby="work-heading"
+      className="relative py-20 sm:py-28 px-5 sm:px-8 scroll-mt-16"
     >
       <div className="max-w-7xl mx-auto w-full relative z-10">
         <AnimatePresence mode="wait">
@@ -120,9 +122,12 @@ export default function ProjectsSection({
               {/* Constellation Header & Category Filter */}
               <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.1] pb-3.5">
                 <div className="flex flex-wrap items-center gap-5">
-                  <span className="font-mono-tech text-[10px] uppercase tracking-[0.22em] text-cyan-300">
+                  <h2
+                    id="work-heading"
+                    className="font-mono-tech text-[10px] uppercase tracking-[0.22em] text-cyan-300"
+                  >
                     02 // Orbiting Project Modules
-                  </span>
+                  </h2>
                   <div className="flex flex-wrap items-center gap-3.5">
                     {CATEGORIES.map((cat) => {
                       const active = filter === cat;
@@ -139,8 +144,8 @@ export default function ProjectsSection({
                                 : PROJECTS.filter((p) => p.category === cat);
                             if (matching[0]) setPreviewId(matching[0].id);
                           }}
-                          className={`relative pb-1 font-mono-tech text-[10px] uppercase tracking-wider transition-colors ${
-                            active ? "text-white" : "text-zinc-500 hover:text-zinc-300"
+                          className={`relative pb-1 min-h-[34px] font-mono-tech text-[10px] uppercase tracking-wider transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-cyan-400 rounded ${
+                            active ? "text-white" : "text-zinc-400 hover:text-zinc-200"
                           }`}
                         >
                           {cat}
@@ -161,7 +166,7 @@ export default function ProjectsSection({
                     href={BRAND.githubUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="hidden sm:inline-flex items-center gap-1.5 font-mono-tech text-[10px] uppercase tracking-wider text-zinc-400 hover:text-white transition-colors"
+                    className="hidden sm:inline-flex items-center gap-1.5 font-mono-tech text-[10px] uppercase tracking-wider text-zinc-400 hover:text-white transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-cyan-400 rounded px-1"
                   >
                     <GitHubIcon size={12} />
                     <span>GitHub</span>
@@ -171,7 +176,7 @@ export default function ProjectsSection({
                       type="button"
                       onClick={() => stepPreview(-1)}
                       aria-label="Previous orbital module"
-                      className="w-7 h-7 rounded-full border border-white/[0.14] hover:border-cyan-400/60 flex items-center justify-center text-zinc-300 hover:text-white transition-colors"
+                      className="w-10 h-10 sm:w-8 sm:h-8 rounded-full border border-white/[0.14] hover:border-cyan-400/60 flex items-center justify-center text-zinc-300 hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
                     >
                       <ArrowLeft size={12} />
                     </button>
@@ -182,7 +187,7 @@ export default function ProjectsSection({
                       type="button"
                       onClick={() => stepPreview(1)}
                       aria-label="Next orbital module"
-                      className="w-7 h-7 rounded-full border border-white/[0.14] hover:border-cyan-400/60 flex items-center justify-center text-zinc-300 hover:text-white transition-colors"
+                      className="w-10 h-10 sm:w-8 sm:h-8 rounded-full border border-white/[0.14] hover:border-cyan-400/60 flex items-center justify-center text-zinc-300 hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
                     >
                       <ArrowRight size={12} />
                     </button>
@@ -191,7 +196,7 @@ export default function ProjectsSection({
               </div>
 
               {/* DESKTOP SPATIAL ORBITAL CONSTELLATION (svg rings + non-overlapping modules + centered focus lens) */}
-              <div className="hidden lg:block relative w-full h-[500px] border border-white/[0.08] bg-black/50 backdrop-blur-sm overflow-hidden">
+              <div className="hidden lg:block relative w-full h-[500px] border border-white/[0.08] bg-[#040404]/90 overflow-hidden">
                 {/* Orbital Paths & Dynamic Core Connection Beam SVG */}
                 <svg
                   aria-hidden="true"
@@ -298,9 +303,9 @@ export default function ProjectsSection({
                   <span className="font-mono-tech text-[9px] uppercase tracking-[0.2em] text-cyan-300 block">
                     {activePreview.index} · {activePreview.highlightLabel}
                   </span>
-                  <h2 className="font-display text-xl font-medium text-white leading-tight">
+                  <h3 className="font-display text-xl font-medium text-white leading-tight">
                     {activePreview.title}
-                  </h2>
+                  </h3>
                   <p className="text-[11px] text-zinc-400 leading-relaxed line-clamp-2">
                     {activePreview.description}
                   </p>
@@ -365,9 +370,9 @@ export default function ProjectsSection({
                     <span className="text-zinc-500">{activePreview.category}</span>
                   </div>
                   <div>
-                    <h2 className="font-display text-2xl font-medium text-white">
+                    <h3 className="font-display text-2xl font-medium text-white">
                       {activePreview.title}
-                    </h2>
+                    </h3>
                     <p className="text-xs text-zinc-400 mt-1">{activePreview.subtitle}</p>
                   </div>
                   <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed">
@@ -511,9 +516,9 @@ export default function ProjectsSection({
                     <span className="font-mono-tech text-[10px] uppercase tracking-[0.18em] text-cyan-300 block mb-1.5">
                       {focusedProject.category} · {focusedProject.highlightLabel}
                     </span>
-                    <h2 className="font-display text-2xl sm:text-3xl font-medium text-white">
+                    <h3 className="font-display text-2xl sm:text-3xl font-medium text-white">
                       {focusedProject.title}
-                    </h2>
+                    </h3>
                     <p className="text-xs sm:text-sm text-zinc-400 mt-1">
                       {focusedProject.subtitle}
                     </p>

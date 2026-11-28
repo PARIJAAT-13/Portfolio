@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PROJECTS, type ProjectItem } from "@/lib/portfolio-data";
 import {
@@ -29,7 +30,11 @@ import ServicesSection from "@/components/ServicesSection";
 import CertificationsSection from "@/components/CertificationsSection";
 import AchievementsSection from "@/components/AchievementsSection";
 import ContactSection from "@/components/ContactSection";
-import NeuralCommandPalette from "@/components/NeuralCommandPalette";
+
+const NeuralCommandPalette = dynamic(
+  () => import("@/components/NeuralCommandPalette"),
+  { ssr: false }
+);
 
 export default function PortfolioWorkspace() {
   const [activeChamber, setActiveChamber] = useState<ChamberId>("home");
@@ -457,6 +462,13 @@ export default function PortfolioWorkspace() {
 
   return (
     <div className="relative bg-black text-[#f5f5f5] overflow-x-clip">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[120] focus:px-4 focus:py-2.5 focus:rounded-full focus:bg-white focus:text-black focus:text-xs focus:font-semibold focus:outline-none focus:ring-2 focus:ring-cyan-400"
+      >
+        Skip to main content
+      </a>
+
       {/* Persistent Layer 1: Continuous Video Background */}
       <CinematicVideoBackground
         videoRef={backgroundVideoRef}
@@ -524,49 +536,33 @@ export default function PortfolioWorkspace() {
         onVolumeChange={handleVideoVolumeChange}
       />
 
-      {/* Continuous document-flow sections */}
-      <main className="relative z-10">
+      {/* Continuous document-flow sections (unique section IDs rendered directly inside each module) */}
+      <main id="main-content" tabIndex={-1} className="relative z-10 focus:outline-none">
         <HeroSection onNavigate={(id) => navigateToChamber(id)} />
 
-        <section id="about" data-chamber="about" className="scroll-mt-16">
-          <AboutSection />
-        </section>
+        <AboutSection />
 
-        <section id="work" data-chamber="work" className="scroll-mt-16">
-          <ProjectsSection
-            focusedProjectId={focusedProjectId}
-            onFocusProject={openProjectSystem}
-            onHoverAzimuth={handleHoverAzimuth}
-          />
-        </section>
+        <ProjectsSection
+          focusedProjectId={focusedProjectId}
+          onFocusProject={openProjectSystem}
+          onHoverAzimuth={handleHoverAzimuth}
+        />
 
-        <section id="experience" data-chamber="experience" className="scroll-mt-16">
-          <ExperienceSection onNavigate={(id) => navigateToChamber(id)} />
-        </section>
+        <ExperienceSection onNavigate={(id) => navigateToChamber(id)} />
 
-        <section id="skills" data-chamber="skills" className="scroll-mt-16">
-          <SkillsSection
-            onSelectProject={(proj) => openProjectSystem(proj, 0.45)}
-          />
-        </section>
+        <SkillsSection
+          onSelectProject={(proj) => openProjectSystem(proj, 0.45)}
+        />
 
-        <section id="services" data-chamber="services" className="scroll-mt-16">
-          <ServicesSection onNavigate={(id) => navigateToChamber(id)} />
-        </section>
+        <ServicesSection onNavigate={(id) => navigateToChamber(id)} />
 
-        <section id="certifications" data-chamber="certifications" className="scroll-mt-16">
-          <CertificationsSection />
-        </section>
+        <CertificationsSection />
 
-        <section id="achievements" data-chamber="achievements" className="scroll-mt-16">
-          <AchievementsSection
-            onSelectProject={(proj) => openProjectSystem(proj, 0.25)}
-          />
-        </section>
+        <AchievementsSection
+          onSelectProject={(proj) => openProjectSystem(proj, 0.25)}
+        />
 
-        <section id="contact" data-chamber="contact" className="scroll-mt-16">
-          <ContactSection onNavigate={(id) => navigateToChamber(id)} />
-        </section>
+        <ContactSection onNavigate={(id) => navigateToChamber(id)} />
 
         <Footer onNavigate={(id) => navigateToChamber(id)} />
       </main>
