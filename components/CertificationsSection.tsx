@@ -29,20 +29,15 @@ export default function CertificationsSection() {
   return (
     <section
       id="certifications"
-      data-chamber="certifications"
-      aria-labelledby="certifications-heading"
-      className="relative py-20 sm:py-28 px-5 sm:px-8 scroll-mt-16"
+      className="relative py-20 sm:py-28 px-5 sm:px-8"
     >
       <div className="max-w-7xl mx-auto w-full relative z-10 space-y-6">
         {/* Top Filter Ledger */}
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.1] pb-4">
           <div className="flex flex-wrap items-center gap-5">
-            <h2
-              id="certifications-heading"
-              className="font-mono-tech text-[10px] uppercase tracking-[0.22em] text-cyan-300"
-            >
+            <span className="font-mono-tech text-[10px] uppercase tracking-[0.22em] text-cyan-300">
               06 // Credential Folios
-            </h2>
+            </span>
             <div className="flex flex-wrap items-center gap-4">
               {FILTER_TABS.map((tab) => {
                 const active = filter === tab;
@@ -54,8 +49,8 @@ export default function CertificationsSection() {
                       setFilter(tab);
                       spatialAudio.playConfirm(-0.35);
                     }}
-                    className={`relative pb-1 min-h-[36px] font-mono-tech text-[11px] uppercase tracking-wider transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-cyan-400 rounded ${
-                      active ? "text-white" : "text-zinc-400 hover:text-zinc-200"
+                    className={`relative pb-1 font-mono-tech text-[11px] uppercase tracking-wider transition-colors ${
+                      active ? "text-white" : "text-zinc-500 hover:text-zinc-300"
                     }`}
                   >
                     {tab}

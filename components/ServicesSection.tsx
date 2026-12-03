@@ -27,20 +27,15 @@ export default function ServicesSection({
   return (
     <section
       id="services"
-      data-chamber="services"
-      aria-labelledby="services-heading"
-      className="relative py-20 sm:py-28 px-5 sm:px-8 scroll-mt-16"
+      className="relative py-20 sm:py-28 px-5 sm:px-8"
     >
       <div className="max-w-7xl mx-auto w-full relative z-10 space-y-6">
         {/* Compact Spatial Header */}
         <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-white/[0.1] pb-4">
-          <h2
-            id="services-heading"
-            className="font-mono-tech text-[10px] uppercase tracking-[0.22em] text-cyan-300"
-          >
+          <span className="font-mono-tech text-[10px] uppercase tracking-[0.22em] text-cyan-300">
             05 // Solution Architecture Split
-          </h2>
-          <span className="font-mono-tech text-[10px] uppercase tracking-[0.18em] text-zinc-400">
+          </span>
+          <span className="font-mono-tech text-[10px] uppercase tracking-[0.18em] text-zinc-500">
             Select Domain Monolith to Expand
           </span>
         </div>
@@ -97,9 +92,9 @@ export default function ServicesSection({
                             {service.businessValue}
                           </span>
                         </div>
-                        <h3 className="font-display text-2xl sm:text-4xl font-medium tracking-tight text-white">
+                        <h2 className="font-display text-2xl sm:text-4xl font-medium tracking-tight text-white">
                           {service.domain}
-                        </h3>
+                        </h2>
                         <p className="text-xs sm:text-sm text-zinc-400 max-w-2xl leading-relaxed">
                           {service.description}
                         </p>

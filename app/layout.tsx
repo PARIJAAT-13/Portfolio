@@ -1,9 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Space_Grotesk, Instrument_Serif } from "next/font/google";
-import { BRAND } from "@/lib/portfolio-data";
 import "./globals.css";
-
-const SITE_URL = "https://portfolio.parijaatsrivastav.workers.dev";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -33,110 +30,31 @@ export const viewport: Viewport = {
   colorScheme: "dark",
 };
 
-const TITLE = `${BRAND.name} — ${BRAND.title}`;
-const DESCRIPTION =
-  "Portfolio of Parijaat Srivastava — AI & Web Developer building multi-agent AI orchestration, RAG architectures, ML benchmarks, and Next.js / FastAPI web systems.";
-
 export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
-  title: TITLE,
-  description: DESCRIPTION,
-  alternates: {
-    canonical: "/",
-  },
+  title: "Parijaat Srivastava — Cognitive AI & Web Systems Environment",
+  description:
+    "Independent AI & Web Developer building intelligent systems, multi-agent orchestration, RAG architectures, and modern digital experiences.",
   keywords: [
     "Parijaat Srivastava",
-    "AI Developer",
-    "AI & Web Developer",
+    "Independent AI Developer",
+    "Web Developer",
     "Agentic AI",
     "Multi-Agent Systems",
-    "Retrieval-Augmented Generation",
+    "RAG",
     "Next.js",
     "FastAPI",
     "Machine Learning",
   ],
-  authors: [{ name: BRAND.name, url: BRAND.githubUrl }],
-  creator: BRAND.name,
+  authors: [{ name: "Parijaat Srivastava", url: "https://github.com/PARIJAAT-13" }],
+  creator: "Parijaat Srivastava",
   openGraph: {
-    title: TITLE,
-    description: DESCRIPTION,
-    url: SITE_URL,
-    siteName: BRAND.name,
-    type: "profile",
+    title: "Parijaat Srivastava — AI & Web Systems Developer",
+    description:
+      "I engineer intelligent systems & full-stack software built for real-world impact.",
+    type: "website",
     locale: "en_IN",
-    images: [
-      {
-        url: "/og-image.png",
-        width: 1200,
-        height: 630,
-        alt: `${BRAND.name} — ${BRAND.title}`,
-      },
-    ],
   },
-  twitter: {
-    card: "summary_large_image",
-    title: TITLE,
-    description: DESCRIPTION,
-    images: ["/og-image.png"],
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-    },
-  },
-};
-
-const JSON_LD = {
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "WebSite",
-      "@id": `${SITE_URL}/#website`,
-      url: `${SITE_URL}/`,
-      name: TITLE,
-      description: DESCRIPTION,
-      publisher: { "@id": `${SITE_URL}/#person` },
-    },
-    {
-      "@type": "ProfilePage",
-      "@id": `${SITE_URL}/#profile`,
-      url: `${SITE_URL}/`,
-      name: TITLE,
-      mainEntity: { "@id": `${SITE_URL}/#person` },
-    },
-    {
-      "@type": "Person",
-      "@id": `${SITE_URL}/#person`,
-      name: BRAND.name,
-      url: `${SITE_URL}/`,
-      image: `${SITE_URL}/og-image.png`,
-      jobTitle: BRAND.title,
-      description: DESCRIPTION,
-      email: `mailto:${BRAND.email}`,
-      address: {
-        "@type": "PostalAddress",
-        addressLocality: "Hyderabad",
-        addressCountry: "IN",
-      },
-      sameAs: [BRAND.githubUrl, BRAND.linkedinUrl],
-      knowsAbout: [
-        "Agentic AI",
-        "Multi-Agent Systems",
-        "Retrieval-Augmented Generation",
-        "Machine Learning",
-        "Python",
-        "TypeScript",
-        "Next.js",
-        "FastAPI",
-        "PostgreSQL",
-      ],
-    },
-  ],
+  robots: { index: true, follow: true },
 };
 
 /**
@@ -186,10 +104,6 @@ export default function RootLayout({
     >
       <head>
         <link rel="preload" as="image" href="/video/parijaat-poster.jpg" />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }}
-        />
       </head>
       <body className="antialiased bg-black text-[#f5f5f5] overflow-x-clip selection:bg-cyan-400/25">
         {children}

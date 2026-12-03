@@ -61,20 +61,15 @@ export default function SkillsSection({
   return (
     <section
       id="skills"
-      data-chamber="skills"
-      aria-labelledby="skills-heading"
-      className="relative py-20 sm:py-28 px-5 sm:px-8 scroll-mt-16"
+      className="relative py-20 sm:py-28 px-5 sm:px-8"
     >
       <div className="max-w-7xl mx-auto w-full relative z-10 space-y-6">
         {/* Header */}
         <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-white/[0.1] pb-4">
-          <h2
-            id="skills-heading"
-            className="font-mono-tech text-[10px] uppercase tracking-[0.22em] text-cyan-300"
-          >
+          <span className="font-mono-tech text-[10px] uppercase tracking-[0.22em] text-cyan-300">
             04 // Interactive Technical Ecosystem Graph
-          </h2>
-          <span className="font-mono-tech text-[10px] uppercase tracking-[0.18em] text-zinc-400">
+          </span>
+          <span className="font-mono-tech text-[10px] uppercase tracking-[0.18em] text-zinc-500">
             Domain · Nodes · Cross-Linked Systems
           </span>
         </div>
@@ -129,7 +124,7 @@ export default function SkillsSection({
                       setSelectedSkill(cat.items[0]);
                     }
                   }}
-                  className={`relative w-full min-h-[44px] text-left px-5 py-3.5 transition-colors flex items-center justify-between gap-3 focus:outline-none focus-visible:ring-1 focus-visible:ring-cyan-400 ${
+                  className={`relative w-full text-left px-5 py-3.5 transition-colors flex items-center justify-between gap-3 ${
                     selected ? "bg-white/[0.04]" : "hover:bg-white/[0.02]"
                   }`}
                 >
@@ -145,22 +140,22 @@ export default function SkillsSection({
                         selected
                           ? "text-cyan-300"
                           : crossLinked
-                            ? "text-zinc-300"
-                            : "text-zinc-400"
+                            ? "text-zinc-400"
+                            : "text-zinc-600"
                       }`}
                     >
                       Cluster {cat.index}
                       {crossLinked ? " · Coupled" : ""}
                     </span>
-                    <h3
+                    <span
                       className={`font-display text-sm sm:text-base font-medium ${
-                        selected ? "text-white" : "text-zinc-300"
+                        selected ? "text-white" : "text-zinc-400"
                       }`}
                     >
                       {cat.title}
-                    </h3>
+                    </span>
                   </div>
-                  <span className="font-mono-tech text-[10px] text-zinc-400">
+                  <span className="font-mono-tech text-[10px] text-zinc-600">
                     {cat.items.length}
                   </span>
                 </button>

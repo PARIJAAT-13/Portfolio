@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { AudioLines, SlidersHorizontal, Volume2, VolumeX, X } from "lucide-react";
 import { spatialAudio, type SpatialAudioSnapshot } from "@/lib/spatial-audio";
 
@@ -23,29 +23,10 @@ export default function AudioControlCluster({
     spatialAudio.getSnapshot()
   );
   const [panelOpen, setPanelOpen] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     return spatialAudio.subscribe(setSnap);
   }, []);
-
-  useEffect(() => {
-    if (!panelOpen) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setPanelOpen(false);
-    };
-    const onPointerDown = (e: PointerEvent) => {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
-        setPanelOpen(false);
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    window.addEventListener("pointerdown", onPointerDown);
-    return () => {
-      window.removeEventListener("keydown", onKeyDown);
-      window.removeEventListener("pointerdown", onPointerDown);
-    };
-  }, [panelOpen]);
 
   const isAudible = snap.enabled && !snap.muted;
 
@@ -58,7 +39,7 @@ export default function AudioControlCluster({
   };
 
   return (
-    <div ref={containerRef} className="relative inline-flex items-center gap-1 pointer-events-auto">
+    <div className="relative inline-flex items-center gap-1 pointer-events-auto">
       {/* Main Activation / Mute Pill */}
       <button
         type="button"

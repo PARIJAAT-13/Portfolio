@@ -18,30 +18,6 @@ interface WorkerContext {
   passThroughOnException?: () => void;
 }
 
-const SECURITY_HEADERS: Record<string, string> = {
-  "X-Content-Type-Options": "nosniff",
-  "Referrer-Policy": "strict-origin-when-cross-origin",
-  "X-Frame-Options": "DENY",
-  "Permissions-Policy": "camera=(), geolocation=(), payment=(), usb=(), microphone=(self)",
-  "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
-  "Content-Security-Policy":
-    "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self' mailto:;",
-};
-
-function withSecurityHeaders(res: Response): Response {
-  const headers = new Headers(res.headers);
-  for (const [key, val] of Object.entries(SECURITY_HEADERS)) {
-    if (!headers.has(key)) {
-      headers.set(key, val);
-    }
-  }
-  return new Response(res.body, {
-    status: res.status,
-    statusText: res.statusText,
-    headers,
-  });
-}
-
 function parseByteRange(
   rangeHeader: string,
   totalSize: number
@@ -99,8 +75,6 @@ function getMediaHeaders(
     isImmutable ? "public, max-age=31536000, immutable" : "public, max-age=86400"
   );
   headers.set("Content-Length", String(totalSize));
-  headers.set("X-Content-Type-Options", "nosniff");
-  headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
   if (etag) headers.set("ETag", etag);
   return headers;
 }
@@ -114,6 +88,7 @@ async function handleVideoAssetRequest(
     return null;
   }
 
+  // Always request full static object from ASSETS (ASSETS binding does not handle Range natively)
   const assetRes = await env.ASSETS.fetch(
     new Request(url.toString(), { method: "GET" })
   );
@@ -125,6 +100,7 @@ async function handleVideoAssetRequest(
   const contentLengthHeader = assetRes.headers.get("content-length");
   let totalSize = contentLengthHeader ? Number(contentLengthHeader) : NaN;
 
+  // Handle HEAD cleanly without buffering body when Content-Length is known
   if (request.method === "HEAD") {
     let bufferLen = totalSize;
     if (!Number.isFinite(bufferLen) || bufferLen <= 0) {
@@ -141,6 +117,7 @@ async function handleVideoAssetRequest(
 
   const rangeHeader = request.headers.get("range");
   if (!rangeHeader) {
+    // Plain full-file GET: stream directly without copying into Worker buffer
     const headers = new Headers(assetRes.headers);
     const computed = getMediaHeaders(
       url.pathname,
@@ -159,6 +136,7 @@ async function handleVideoAssetRequest(
     });
   }
 
+  // Range GET (essential for Safari / iOS / rapid seek & partial streaming)
   const buffer = await assetRes.arrayBuffer();
   totalSize = buffer.byteLength;
 
@@ -195,8 +173,7 @@ const worker = {
       const mediaResponse = await handleVideoAssetRequest(request, url, env);
       if (mediaResponse) return mediaResponse;
     }
-    const res = await openNextWorker.fetch(request, env, ctx);
-    return withSecurityHeaders(res);
+    return openNextWorker.fetch(request, env, ctx);
   },
 };
 

@@ -39,26 +39,21 @@ export default function AchievementsSection({
   return (
     <section
       id="achievements"
-      data-chamber="achievements"
-      aria-labelledby="achievements-heading"
-      className="relative py-20 sm:py-28 px-5 sm:px-8 scroll-mt-16"
+      className="relative py-20 sm:py-28 px-5 sm:px-8"
     >
       <div className="max-w-6xl mx-auto w-full relative z-10 space-y-8">
         {/* Editorial Header */}
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.1] pb-4">
-          <h2
-            id="achievements-heading"
-            className="font-mono-tech text-[10px] uppercase tracking-[0.22em] text-cyan-300"
-          >
+          <span className="font-mono-tech text-[10px] uppercase tracking-[0.22em] text-cyan-300">
             07 // Honors, Finals &amp; Research ({ACHIEVEMENTS.length})
-          </h2>
+          </span>
 
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => step(-1)}
               aria-label="Previous achievement"
-              className="w-10 h-10 sm:w-8 sm:h-8 rounded-full border border-white/[0.14] hover:border-cyan-400/60 flex items-center justify-center text-zinc-300 hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
+              className="w-7 h-7 rounded-full border border-white/[0.14] hover:border-cyan-400/60 flex items-center justify-center text-zinc-300 hover:text-white transition-colors"
             >
               <ArrowLeft size={12} />
             </button>
@@ -69,7 +64,7 @@ export default function AchievementsSection({
               type="button"
               onClick={() => step(1)}
               aria-label="Next achievement"
-              className="w-10 h-10 sm:w-8 sm:h-8 rounded-full border border-white/[0.14] hover:border-cyan-400/60 flex items-center justify-center text-zinc-300 hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
+              className="w-7 h-7 rounded-full border border-white/[0.14] hover:border-cyan-400/60 flex items-center justify-center text-zinc-300 hover:text-white transition-colors"
             >
               <ArrowRight size={12} />
             </button>
@@ -91,27 +86,27 @@ export default function AchievementsSection({
                     spatialAudio.playConfirm(-0.2);
                   }}
                   onMouseEnter={() => setSelectedIdx(idx)}
-                  className={`w-full min-h-[52px] text-left py-4 px-3.5 flex items-center justify-between gap-3 transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-cyan-400 ${
+                  className={`w-full text-left py-4 px-3.5 flex items-center justify-between gap-3 transition-colors ${
                     selected ? "bg-white/[0.04]" : "hover:bg-white/[0.02]"
                   }`}
                 >
                   <div className="min-w-0">
                     <span
                       className={`font-mono-tech text-[9px] uppercase tracking-[0.18em] block ${
-                        selected ? "text-cyan-300" : "text-zinc-400"
+                        selected ? "text-cyan-300" : "text-zinc-500"
                       }`}
                     >
                       {item.tag} · {item.year}
                     </span>
-                    <p
+                    <h2
                       className={`font-display text-sm sm:text-base font-medium truncate mt-0.5 ${
-                        selected ? "text-white" : "text-zinc-300"
+                        selected ? "text-white" : "text-zinc-400"
                       }`}
                     >
                       {item.title}
-                    </p>
+                    </h2>
                   </div>
-                  <span className="font-mono-tech text-[10px] text-zinc-400 shrink-0">
+                  <span className="font-mono-tech text-[10px] text-zinc-600 shrink-0">
                     0{idx + 1}
                   </span>
                 </button>

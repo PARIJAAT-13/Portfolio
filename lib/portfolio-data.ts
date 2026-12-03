@@ -182,6 +182,7 @@ export const PROJECTS: ProjectItem[] = [
     technologies: ["Next.js 16", "TypeScript", "Tailwind CSS v4", "Supabase", "Motion", "UPI QR"],
     accent: "amber",
     liveUrl: "https://disaro.in/",
+    githubUrl: "https://github.com/PARIJAAT-13/DISARO",
     screens: [
       {
         label: "Storefront Hero",
@@ -320,6 +321,7 @@ export const PROJECTS: ProjectItem[] = [
     ],
     technologies: ["Next.js 15", "FastAPI", "Google ADK", "Python", "PostgreSQL", "Redis", "Mapbox", "Docker"],
     accent: "cyan",
+    githubUrl: "https://github.com/PARIJAAT-13",
   },
   {
     id: "friday-assistant",

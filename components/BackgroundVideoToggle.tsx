@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { Pause, Play, Sliders, Volume2, VolumeX } from "lucide-react";
 import type { VideoPlaybackState } from "./CinematicVideoBackground";
 
@@ -31,25 +31,6 @@ export default function BackgroundVideoToggle({
   onVolumeChange,
 }: BackgroundVideoToggleProps) {
   const [volumeOpen, setVolumeOpen] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!volumeOpen) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setVolumeOpen(false);
-    };
-    const onPointerDown = (e: PointerEvent) => {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
-        setVolumeOpen(false);
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    window.addEventListener("pointerdown", onPointerDown);
-    return () => {
-      window.removeEventListener("keydown", onKeyDown);
-      window.removeEventListener("pointerdown", onPointerDown);
-    };
-  }, [volumeOpen]);
 
   if (playbackState === "error") return null;
 
@@ -61,7 +42,6 @@ export default function BackgroundVideoToggle({
 
   return (
     <div
-      ref={containerRef}
       data-video-control="true"
       className="fixed bottom-4 right-3 sm:bottom-6 sm:right-7 z-40 flex flex-col items-end gap-2 pointer-events-auto"
     >
